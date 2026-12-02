@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* Arkevia palette, made a little more playful for kids. */
+@theme inline {
+  --color-paper: #f2efe7;
+  --color-sand: #e9e4d8;
+  --color-card: #faf8f3;
+  --color-ink: #1c1a17;
+  --color-copper: #9b6048;
+  --color-copper-dark: #7e4d39;
+
+  /* Soft helper colours */
+  --color-sky: #d4e6f0;
+  --color-mint: #d7ebdb;
+  --color-sun: #f7e4ad;
+  --color-blush: #f4d6ce;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  /* Slightly larger base so text reads well on a 1080p projector and on iPad. */
+  font-size: 17px;
+}
+
+@media (min-width: 1600px) {
+  html {
+    font-size: 19px;
+  }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes pencil-wiggle {
+  0%,
+  100% {
+    transform: rotate(-12deg) translateX(-6px);
+  }
+  50% {
+    transform: rotate(12deg) translateX(6px);
+  }
+}
+
+.animate-pencil {
+  display: inline-block;
+  animation: pencil-wiggle 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pencil {
+    animation: none;
+  }
+}
