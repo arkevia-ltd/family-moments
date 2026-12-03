@@ -67,19 +67,37 @@ function intFromEnv(name: string, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-let drawLimiter: ReturnType<typeof createLimiter> | undefined;
+type Limiter = ReturnType<typeof createLimiter>;
+export type Tool = "draw" | "story" | "theme";
 
-export function getDrawLimiter() {
-  drawLimiter ??= createLimiter({
-    perIpPerMinute: intFromEnv("DRAW_PER_IP_PER_MINUTE", 30),
-    perDay: intFromEnv("DAILY_DRAW_LIMIT", 150),
-  });
-  return drawLimiter;
+const limiters = new Map<Tool, Limiter>();
+
+/**
+ * One limiter per tool. Drawing has a daily cap (it uses most of the Cloudflare free allocation);
+ * the text tools only have the per-IP limit — Cloudflare's 3036 error is their backstop.
+ */
+export function getLimiter(tool: Tool): Limiter {
+  let l = limiters.get(tool);
+  if (!l) {
+    l =
+      tool === "draw"
+        ? createLimiter({
+            perIpPerMinute: intFromEnv("DRAW_PER_IP_PER_MINUTE", 30),
+            perDay: intFromEnv("DAILY_DRAW_LIMIT", 150),
+          })
+        : createLimiter({ perIpPerMinute: intFromEnv("TEXT_PER_IP_PER_MINUTE", 30), perDay: Infinity });
+    limiters.set(tool, l);
+  }
+  return l;
 }
 
-/** Resets the shared limiter. Tests only. */
+export function getDrawLimiter() {
+  return getLimiter("draw");
+}
+
+/** Resets all shared limiters. Tests only. */
 export function resetDrawLimiterForTests() {
-  drawLimiter = undefined;
+  limiters.clear();
 }
 
 export function clientIp(req: Request): string {

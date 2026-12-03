@@ -64,6 +64,6 @@ export async function POST(req: Request) {
   } catch (e) {
     const err = e instanceof AiError ? e : new AiError("failed");
     log({ outcome: err.code, cfCode: err.cfCode, style: r.style.id, ms: Date.now() - started, admin });
-    return fail(err.code === "config" ? "failed" : err.code);
+    return fail(err.code === "config" || err.code === "bad-output" ? "failed" : err.code);
   }
 }

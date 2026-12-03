@@ -192,6 +192,10 @@ asdfgh                               ← 预期：not-understood
 | D4 | 下载直接给原图 JPEG；触屏设备上在图下方提示 "Tip: press and hold the picture to save it" | 简单；iPad Safari 的下载行为没有真机测过，先给兜底提示 | 在浏览器里转成 PNG |
 | D5 | 重画的修正说明累加：请求字段由 `fix?: string` 改为 `fixes?: string[]`（≤ 2 条，计入总长 1000） | 避免已经改好的地方又被画回去 | 每次只带当前这一条 fix |
 | D6 | 五个输入框至少填一项即可，空字段在提示词模板里跳过 | PPT 第 9 页要对比只写 "a dog" 和写满细节的效果 | 五项全部必填 |
+| D7 | 文本模型默认 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，用 JSON 模式（`response_format: json_schema`）；环境变量 `TEXT_MODEL` 可切换 | 在 Cloudflare 官方列出的 JSON 模式支持名单里；70B 遵循"只改相关字段、只用给出的事实"这类指令更可靠。有密钥后再和 `llama-3.1-8b-instruct` 实测比较 | 直接用 `llama-3.1-8b-instruct`（便宜，但未经比较）；不用 JSON 模式、靠提示词要求输出 JSON |
+| D8 | 文本接口（`/api/story`、`/api/theme`）只按 IP 限流（默认每分钟 30 次，`TEXT_PER_IP_PER_MINUTE`），不设每日上限；管理员 key 同样绕过 | 现场文本请求量小；兜底靠 Cloudflare 3036 和友好提示 | 与画图共用每日 150 次计数 |
+| D9 | 贴纸用 20 个 emoji 预设 | 不用准备素材；iPad 上显示苹果 emoji，风格统一 | 自绘 SVG 贴纸 |
+| D10 | 封面字体：plain = Inter，handwritten = Caveat，rounded = Fredoka，storybook = Lora，用 `next/font` 构建时自托管 | 不加 npm 依赖；现场不依赖 Google 字体服务 | 运行时从 Google Fonts 加载 |
 
 ### 按默认做法推断的规格
 
@@ -204,6 +208,18 @@ asdfgh                               ← 预期：not-understood
 7. 画风的提示词描述不下发到浏览器，页面只拿到 id、显示名和 emoji。
 8. Cloudflare 返回 429 但不是 3036，或返回 3040 时，按"繁忙"处理，提示稍后再试。
 9. 每日计数只算真正发到 Cloudflare 的请求，上游失败的也算；被限流拒掉的不算。
-10. 首页在 12/2 只做最简版：Draw it 可以进入，Write it 和 Change it 显示 Coming soon。
+10. ~~首页在 12/2 只做最简版：Draw it 可以进入，Write it 和 Change it 显示 Coming soon。~~（deprecated，已被第 24 条取代）
 11. 为了投影可读，根字号设为 17px，屏幕宽度 ≥ 1600px 时设为 19px。
 12. 开启管理员模式时，页面右上角显示一个小的 "admin" 标记。
+13. `/api/theme` 的模型输出格式为 `{ status: "changed" | "needs-feature" | "not-understood", theme, summary }`。服务端严格校验：多出字段、取值越界、贴纸超过 3 个或重复，一律返回 `not-understood`；Cloudflare 报 "JSON Mode couldn't be met" 也按 `not-understood` 处理。
+14. 校验通过后唯一的改动是对比度修正：文字色与背景色对比度低于 4.5:1（WCAG AA）时，换成墨色 `#1C1A17` 或白色中更清楚的一个。
+15. `not-understood` 和 `needs-feature` 用 HTTP 422 返回；前端只显示提示，不显示 Try again（应该换种说法，不是原样重发）。
+16. `/change` 的历史栈只在浏览器内存里；每次请求只带当前主题和这一句话。界面上同时显示 "You: …" 和 "AI: …"，并提示 "Does the cover match what AI said? If not, undo it."，对应"要核对"。
+17. `/change` 输入框下方给 4 个可点的示例（Ideas），点了只填入输入框，不直接发送。
+18. "make it look boring again" 在提示词里明确映射到默认主题。"看起来像某个游戏"按风格处理，"加一个游戏"才算 `needs-feature`。
+19. `/api/story` 不校验句数、不修正内容（AI 添油加醋是教学内容）；只在日志里记一个粗略句数，便于核查"正好 5 句"的达成率。模型没给标题或返回的不是 JSON 时按普通失败处理，可以重试。
+20. `/write` 的标题和故事都可以改。再点 "Write it again" 会覆盖已改的内容，不做确认。输入框显示字数（上限 300）。
+21. 日志只记元数据：结果、耗时、是否管理员；`/api/theme` 另记改了哪些字段名（如 `["colors","border"]`）和是否做了对比度修正，`/api/story` 另记句数。不记家庭输入，也不记 AI 生成的文字。
+22. 封面图片位置用一幅按 accent 颜色绘制的简单风景（太阳和山丘）占位。
+23. `/change/all-covers` 是团队自查页（4 种版式 × 5 种边框、4 种字体、全部贴纸），不在网站上链接，同样 noindex。
+24. 首页改为四个按钮（含 Our sample book），副标题用三条规则 "Say it clearly. Check it. You decide."。`/sample` 先搭翻页框架（封面复用 `/change` 的封面组件，← → 键也能翻页），内容是占位，待替换。

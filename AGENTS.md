@@ -21,7 +21,7 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 
 ## 硬约束（任何情况不豁免）
 - **对外承诺**（已写进给图书馆的 Programme Outline）：不用账号；不上传照片；服务器不保存孩子的图和文字。
-- **日志里不出现用户输入的原文**，只记结果、耗时、画风 id 这类元数据。有测试守着（`route.test.ts` "never logs what families typed"）。
+- **日志里不出现用户输入的原文，也不出现 AI 生成的文字**，只记结果、耗时、画风 id 这类元数据。三个 API 各有测试守着（各自 `route.test.ts` 里的 "never logs what families typed"）。
 - 页面状态只在浏览器内存里，刷新即清空，这是预期行为。
 - AI 统一走 Cloudflare Workers AI REST API，只在服务端调用；密钥只在服务端环境变量里。
 - 提示词模板只在服务端拼接，家庭看不到也改不了。
@@ -40,6 +40,7 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 ## 限流与额度（实现在 `src/lib/rate-limit.ts`）
 - 每 IP 每分钟 30 次（现场所有家庭可能共用一个出口 IP），全站每天 150 次画图（Cloudflare 免费额度约 173 张/天）。
 - 每天的计数在 **00:00 UTC（新西兰夏令时 13:00）** 重置，与 Cloudflare 免费额度的重置时间一致。
+- 文本接口（`/api/story`、`/api/theme`）只按 IP 限流（每分钟 30 次），不设每日上限。注意：一次文本请求消耗的 neurons 和画一张图相当，文本用得多时画图会在 150 张前撞上 3036（见 `docs/notes/2026-12-03-text-model-and-change-it.md`）。
 - 请求头 `x-admin-key` 等于 `ADMIN_KEY` 时跳过限流，也不计入每日计数（Hengyu 批量出图用）。浏览器里打开 `/draw#admin=KEY` 开启，`#admin=off` 关闭。
 - 内存限流按 serverless 实例各自计数，是近似值；真正兜底的是 Cloudflare 的 3036 错误，前端会显示友好提示。
 
@@ -57,7 +58,13 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - `src/lib/draw-styles.ts`：画风配置（唯一来源）
 - `src/lib/draw-request.ts`：`/api/draw` 的输入校验和提示词模板
 - `src/lib/draw-messages.ts`：给家庭看的错误文案（集中在这里改）
-- `src/lib/cloudflare.ts`：Workers AI 调用和错误码映射
+- `src/lib/cloudflare.ts`：Workers AI 调用（画图、文本 JSON 模式）和错误码映射；文本模型默认 llama-3.3-70b，`TEXT_MODEL` 可切换
+- `src/lib/theme.ts`：封面主题的字段、取值、贴纸列表、对比度修正（前后端共用）；`theme-request.ts` 是 `/api/theme` 的提示词和严格校验
+- `src/lib/story-request.ts`：`/api/story` 的提示词和校验
+- `src/lib/tool-messages.ts`：Write it / Change it 给家庭看的文案
+- `src/lib/sample-book.ts`：样书内容（目前是占位）
+- `src/app/change/Cover.tsx`：按主题渲染封面；`/change/all-covers` 是自查页，列出全部版式 × 边框
+- `scripts/eval-text.mjs`：对运行中的站点跑 `/change` 测试单和 `/write` 样例
 - `docs/notes/`：讨论纪要，一个主题一个文件
 
 ## 关键路径（动工前说明可能怎么失败、怎么发现）
@@ -71,7 +78,8 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - FLUX 返回 base64 JPEG。下载直接给原图，不转 PNG。
 
 ## 验证方式
-- `npm test`：覆盖输入校验、提示词拼接、限流、Cloudflare 错误码映射、管理员绕过、日志不含用户输入。
+- `npm test`：覆盖输入校验、提示词拼接、限流、Cloudflare 错误码映射、管理员绕过、日志不含用户输入；主题严格校验和对比度修正。
+- 真实模型：`node --env-file=.env.local scripts/eval-text.mjs http://localhost:3000`（第 7 节测试单，验收 ≥ 80%）。
 - 页面：iPad Safari 和笔记本 Chrome 真机走一遍"填写 → 出图 → 重画 → 下载"，再看一遍 1920×1080 投影效果。
 
 <!-- BEGIN:nextjs-agent-rules -->

@@ -3,7 +3,7 @@
 | 日期 | 计划 | 状态 | 备注 |
 |---|---|---|---|
 | 12/2 周三 | 项目骨架 + `/api/draw` + `/draw`，部署到 Vercel | 本地完成；**未部署**（Vercel 待定） | 单元测试 21 个通过；缺 Cloudflare 密钥，尚未真实出图 |
-| 12/3 周四 | `/change` + `/api/theme`；`/write` + `/api/story` | 未开始 | |
+| 12/3 周四 | `/change` + `/api/theme`；`/write` + `/api/story` | 本地完成（模拟 AI 返回）；**测试单未用真实模型跑** | 单元测试 60 个通过；4 种版式 × 5 种边框已逐一目测（`/change/all-covers`）；顺带做了首页四按钮和 `/sample` 翻页框架 |
 | 12/4 周五 | `/sample`、首页；实测出图耗时和 neurons；补齐错误处理 | 未开始 | |
 | 12/5 周六 | 图书馆 Wi-Fi 测试；代码冻结 | 未开始 | |
 
@@ -14,9 +14,13 @@
 - [ ] 确认 Cloudflare 账号是 Workers Free 还是 Paid（Paid 超额会扣费，不会报 3036）
 - [ ] 确定 Vercel 团队和套餐，建 GitHub 仓库，连接后部署，并在 Vercel 上配置同样的环境变量
 - [ ] iPad Safari 真机：填写 → 出图 → 重画 → 下载
+- [ ] 有密钥后：跑 `scripts/eval-text.mjs`，`/change` 测试单 ≥ 80%；核对文本模型返回格式和耗时；比较 70B 与 8B（见 `docs/notes/2026-12-03-text-model-and-change-it.md`）
+- [ ] `/sample` 真实内容：团队的真实经历文字（5–8 页）+ Hengyu 用 `/draw` 生成的插画放进 `public/sample/`
+- [ ] 首页 Arkevia logo 文件
 
 ## 版本
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
 | 0.1.0 | 2026-12-02 | 骨架、`/api/draw`、`/draw`、最简首页 |
+| 0.2.0 | 2026-12-03 | `/api/theme` + `/change`、`/api/story` + `/write`、首页四按钮、`/sample` 框架（占位内容） |

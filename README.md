@@ -16,7 +16,12 @@ npm run dev                  # http://localhost:3000
 npm test          # unit tests (validation, prompt, rate limits, Cloudflare error mapping)
 npm run lint
 npm run build
+
+# Against a running dev server, with real Cloudflare credentials in .env.local:
+node --env-file=.env.local scripts/eval-text.mjs http://localhost:3000
 ```
+
+`/change/all-covers` shows every cover layout × border for a visual check (not linked from the site).
 
 ## Adding a Draw it style
 
