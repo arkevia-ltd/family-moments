@@ -1,5 +1,7 @@
 // Browser-side POST helper for the text tools. Turns every failure into a friendly code + message.
 
+import { deviceHeaders } from "@/lib/device-id";
+
 const CLIENT_TIMEOUT_MS = 45_000;
 
 export type ToolResult<T> = { ok: true; data: T } | { ok: false; code: string; message: string };
@@ -14,7 +16,7 @@ export async function postTool<T>(
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(adminKey ? { "x-admin-key": adminKey } : {}) },
+      headers: { "Content-Type": "application/json", ...deviceHeaders(), ...(adminKey ? { "x-admin-key": adminKey } : {}) },
       body: JSON.stringify(body),
       signal: controller.signal,
     });

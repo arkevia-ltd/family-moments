@@ -197,6 +197,7 @@ asdfgh                               ← 预期：not-understood
 | D9 | 贴纸用 20 个 emoji 预设 | 不用准备素材；iPad 上显示苹果 emoji，风格统一 | 自绘 SVG 贴纸 |
 | D10 | 封面字体：plain = Inter，handwritten = Caveat，rounded = Fredoka，storybook = Lora，用 `next/font` 构建时自托管 | 不加 npm 依赖；现场不依赖 Google 字体服务 | 运行时从 Google Fonts 加载 |
 | D11 | 文字工具（`/api/story`、`/api/theme`）改用 Claude API：默认 `claude-opus-5-5`、effort `low`，用结构化输出（`output_config.format`）约束 JSON；`CLAUDE_TEXT_MODEL` 可切到 `claude-haiku-5-5`。画图仍用 Cloudflare FLUX | Claude 遵循"只改相关字段、不编造、严格 JSON"更可靠；文本不再消耗 Cloudflare 额度，每日 150 张的画图上限算得准；Hengyu 已有 Claude API 额度，课上文本费用约 0.4 美元（Opus）。2026-12-04 Hengyu 决定 | 继续用 Cloudflare 上的 Llama 文本模型（D7）；默认用 Haiku（更快更便宜，但先实测 Opus 速度再定）
+| D12 | 加一层按设备限流：浏览器在 sessionStorage 存一个随机编号（`fm-device-id`），每次请求带请求头 `x-device-id`；服务端每台设备每分钟 10 次（三个工具合计，`DEVICE_PER_MINUTE`）。每 IP 默认上限从 30 调到 60（`DRAW_PER_IP_PER_MINUTE`、`TEXT_PER_IP_PER_MINUTE`） | 现场所有家庭共用一个出口 IP，只按 IP 限流时一台设备连点会挤占别人；人数超预期时 30 次/分钟太紧。编号随机、关掉标签页就消失，不是账号，不违反"不用账号"的承诺。2026-12-04 Hengyu 决定 | localStorage（共用 iPad 上会留到下一个家庭）；只调宽 IP 上限、不按设备区分 |
 
 ### 按默认做法推断的规格
 
@@ -228,3 +229,7 @@ asdfgh                               ← 预期：not-understood
 26. Claude 错误映射：余额不足（400，消息含 credit balance）→ 额度用完的提示；429、529 → 繁忙；401、403 → 普通失败；拒答（`stop_reason: refusal`）、输出被截断（`max_tokens`）或不是合法 JSON → `/change` 显示 not-understood，`/write` 显示普通失败。
 27. 未启用 Claude 的服务端回退（`fallbacks`）：孩子的家庭故事几乎不会触发拒答，冻结前少一个变动部分；拒答按第 26 条显示友好提示，可以重试或换种说法。
 28. 结构化输出的 schema 不支持长度、数量、正则限制，标题长度、贴纸数量和去重、十六进制颜色格式仍由服务端 zod 严格校验。
+29. 设备编号只接受 8–64 位字母、数字和连字符；缺失或格式不对时不报错，只按 IP 限流。
+30. 设备编号只用来计数，不写进日志；被限流时日志只记 `by: "device"` 或 `by: "ip"`。
+31. 先检查设备限额，再检查 IP 限额；设备限额拒掉的请求不占 IP 名额。管理员 key 两层都跳过。
+32. 浏览器禁止 sessionStorage 时（部分隐私模式），编号只保存在本次页面内存里，刷新后换一个。

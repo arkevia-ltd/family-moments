@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getAdminKeySnapshot } from "@/lib/admin-client";
 import { DRAW_FIELDS, MAX_FIELD_CHARS, MAX_REDRAWS, MAX_TOTAL_CHARS, type DrawFieldKey } from "@/lib/draw-config";
 import { DRAW_MESSAGES, type DrawErrorCode } from "@/lib/draw-messages";
+import { deviceHeaders } from "@/lib/device-id";
 
 type StyleOption = { id: string; label: string; emoji?: string };
 type Picture = { dataUrl: string; blobUrl: string; ext: string };
@@ -68,7 +69,7 @@ export default function DrawClient({ styles }: { styles: StyleOption[] }) {
     try {
       const res = await fetch("/api/draw", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(adminKey ? { "x-admin-key": adminKey } : {}) },
+        headers: { "Content-Type": "application/json", ...deviceHeaders(), ...(adminKey ? { "x-admin-key": adminKey } : {}) },
         body: JSON.stringify({ ...fields, style, fixes: sentFixes }),
         signal: controller.signal,
       });

@@ -16,7 +16,7 @@
 - [x] 关闭 Vercel 部署保护（2026-12-05）
 - [x] 线上实测三个工具：画图 2.4 秒、写故事 3.8 秒、改封面约 3 秒；线上日志只有元数据，区域 syd1
 - [x] 域名 `familymoments.arkevia.io` 已加进 Vercel 项目
-- [ ] Hengyu：在 Cloudflare DNS 加 CNAME `familymoments` → Vercel 给的地址（DNS only，灰色云朵）
+- [x] Hengyu：在 Cloudflare DNS 加 CNAME `familymoments` → Vercel 给的地址（DNS only，灰色云朵）；https://familymoments.arkevia.io 已通（2026-12-05）
 - [x] Hengyu：在 Vercel 项目里配置 `CF_ACCOUNT_ID`、`CF_API_TOKEN`、`ANTHROPIC_API_KEY`、`ADMIN_KEY`，然后重新部署
 - [x] Hengyu：在 Claude Console 建 API key，填进 `.env.local` 和 Vercel 的 `ANTHROPIC_API_KEY`
 - [x] 实测 Opus 5.5（effort low）：`/change` 1.9–3.9 秒、`/write` 2.7–5.1 秒，保留 Opus
@@ -27,8 +27,9 @@
 - [x] 升级 Cloudflare Workers Paid（保留到 1 月第二节课后再定）
 - [x] Vercel 设 `DAILY_DRAW_LIMIT=400`
 - [ ] Cloudflare 后台设账单提醒
-- [ ] Hengyu：确认部署时把每 IP 每分钟上限调到 60（应对人数超预期）
-- [ ] 真实 AI 测试之后、12/5 冻结之前：按设备限流（sessionStorage 匿名编号，每台设备每分钟 10 次），见 `docs/notes/2026-12-04-quota-headcount-and-per-device-limit.md`
+- [ ] 课前各跑一次 Write it 和 Change it 预热（结构化输出首次编译）
+- [x] 每 IP 每分钟上限默认改为 60（代码默认值，无需配环境变量）
+- [x] 真实 AI 测试之后、12/5 冻结之前：按设备限流（D12，已实现并测试）（sessionStorage 匿名编号，每台设备每分钟 10 次），见 `docs/notes/2026-12-04-quota-headcount-and-per-device-limit.md`
 - [x] 12/6 活动开始时间：13:00（NZDT）以后，课上用全新一份额度
 
 ## 版本

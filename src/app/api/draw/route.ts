@@ -2,7 +2,7 @@ import { isAdmin } from "@/lib/admin";
 import { AiError, generateImage } from "@/lib/cloudflare";
 import { DRAW_MESSAGES, type DrawErrorCode } from "@/lib/draw-messages";
 import { buildDrawPrompt, parseDrawRequest } from "@/lib/draw-request";
-import { clientIp, getDrawLimiter } from "@/lib/rate-limit";
+import { takeRequest } from "@/lib/rate-limit";
 
 // Cloudflare call times out at 30 s; leave headroom for the function itself.
 export const maxDuration = 45;
@@ -47,9 +47,9 @@ export async function POST(req: Request) {
   }
 
   if (!admin) {
-    const limit = getDrawLimiter().take(clientIp(req));
+    const limit = takeRequest(req, "draw");
     if (!limit.ok) {
-      log({ outcome: limit.reason });
+      log({ outcome: limit.reason, by: limit.by });
       return limit.reason === "rate-limited"
         ? fail("rate-limited", { "Retry-After": String(limit.retryAfterSec) })
         : fail("daily-limit");

@@ -2,7 +2,7 @@
 
 import { isAdmin } from "@/lib/admin";
 import { AiError } from "@/lib/cloudflare";
-import { clientIp, getLimiter, type Tool } from "@/lib/rate-limit";
+import { takeRequest, type Tool } from "@/lib/rate-limit";
 import { ERROR_STATUS, type ThemeErrorCode } from "@/lib/tool-messages";
 
 /** Logs outcome and timing only. Never pass anything families typed or the AI wrote. */
@@ -15,11 +15,15 @@ export function failWith<C extends ThemeErrorCode>(messages: Record<C, string>, 
 }
 
 /** Per-IP limit unless the request carries the admin key. Returns null when the request may go ahead. */
-export function checkLimit(req: Request, tool: Tool, admin = isAdmin(req)): { retryAfterSec: number } | null {
+export function checkLimit(
+  req: Request,
+  tool: Tool,
+  admin = isAdmin(req),
+): { retryAfterSec: number; by?: "device" | "ip" } | null {
   if (admin) return null;
-  const limit = getLimiter(tool).take(clientIp(req));
+  const limit = takeRequest(req, tool);
   if (limit.ok) return null;
-  return { retryAfterSec: limit.reason === "rate-limited" ? limit.retryAfterSec : 60 };
+  return { retryAfterSec: limit.reason === "rate-limited" ? limit.retryAfterSec : 60, by: limit.by };
 }
 
 export type UpstreamCode = "quota" | "busy" | "timeout" | "failed";

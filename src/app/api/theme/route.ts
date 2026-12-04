@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
   const limited = checkLimit(req, "theme", admin);
   if (limited) {
-    logEvent("theme", { outcome: "rate-limited" });
+    logEvent("theme", { outcome: "rate-limited", by: limited.by });
     return failWith(THEME_MESSAGES, "rate-limited", { "Retry-After": String(limited.retryAfterSec) });
   }
 

@@ -141,12 +141,15 @@ describe("POST /api/theme", () => {
     fetchMock.mockResolvedValueOnce(
       claudeOk({ status: "changed", theme: { ...pinkTheme, bookTitle: "The Secret Family" }, summary: "Secret summary" }),
     );
-    await POST(themeReq({ request: SECRET_REQUEST, current: DEFAULT_THEME }));
+    const device = { "x-device-id": "device-SECRET-123" };
+    await POST(themeReq({ request: SECRET_REQUEST, current: DEFAULT_THEME }, device));
     fetchMock.mockResolvedValueOnce(claudeErr(500, "api_error"));
-    await POST(themeReq({ request: SECRET_REQUEST, current: DEFAULT_THEME }));
+    await POST(themeReq({ request: SECRET_REQUEST, current: DEFAULT_THEME }, device));
+    await POST(themeReq({ request: SECRET_REQUEST, current: DEFAULT_THEME }, device)); // rate-limited (2 per IP here)
 
     const logged = log.mock.calls.flat().join("\n");
     expect(logged).toContain('"route":"theme"');
-    for (const s of ["Aroha", "pink", "Secret", "#FFC0E0"]) expect(logged).not.toContain(s);
+    expect(logged).toContain('"outcome":"rate-limited","by":"ip"');
+    for (const s of ["Aroha", "pink", "Secret", "#FFC0E0", "device-SECRET"]) expect(logged).not.toContain(s);
   });
 });

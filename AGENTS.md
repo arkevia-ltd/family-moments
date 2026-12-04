@@ -38,9 +38,10 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - 界面全英文；目标设备 iPad Safari（可能外接键盘）和笔记本 Chrome。
 
 ## 限流与额度（实现在 `src/lib/rate-limit.ts`）
-- 每 IP 每分钟 30 次（现场所有家庭可能共用一个出口 IP），全站每天 150 次画图（Cloudflare 免费额度约 173 张/天）。
+- 每 IP 每分钟 60 次（现场所有家庭可能共用一个出口 IP），全站每天 150 次画图（默认值；线上 `DAILY_DRAW_LIMIT=400`，Cloudflare 已升级 Workers Paid）。
+- 每台设备每分钟 10 次（三个工具合计）：浏览器在 sessionStorage 存随机编号 `fm-device-id`，请求头 `x-device-id` 带上（`src/lib/device-id.ts`）。编号不是账号，不进日志；缺失时只按 IP 限流。
 - 每天的计数在 **00:00 UTC（新西兰夏令时 13:00）** 重置，与 Cloudflare 免费额度的重置时间一致。
-- 文本接口（`/api/story`、`/api/theme`）只按 IP 限流（每分钟 30 次），不设每日上限。文本走 Claude，不消耗 Cloudflare 额度；Claude 余额用完时显示同样的友好提示。
+- 文本接口（`/api/story`、`/api/theme`）按 IP（每分钟 60 次）和设备限流，不设每日上限。文本走 Claude，不消耗 Cloudflare 额度；Claude 余额用完时显示同样的友好提示。
 - 请求头 `x-admin-key` 等于 `ADMIN_KEY` 时跳过限流，也不计入每日计数（Hengyu 批量出图用）。浏览器里打开 `/draw#admin=KEY` 开启，`#admin=off` 关闭。
 - 内存限流按 serverless 实例各自计数，是近似值；真正兜底的是 Cloudflare 的 3036 错误，前端会显示友好提示。
 
