@@ -17,6 +17,10 @@
 - [ ] 有密钥后：跑 `scripts/eval-text.mjs`，`/change` 测试单 ≥ 80%；核对文本模型返回格式和耗时；比较 70B 与 8B（见 `docs/notes/2026-12-03-text-model-and-change-it.md`）
 - [ ] `/sample` 真实内容：团队的真实经历文字（5–8 页）+ Hengyu 用 `/draw` 生成的插画放进 `public/sample/`
 - [ ] 首页 Arkevia logo 文件
+- [ ] Hengyu：决定是否升级 Cloudflare Workers Paid（建议保留到 1 月第二节课后）；升级后调高 `DAILY_DRAW_LIMIT`（建议 400），并设账单提醒
+- [ ] Hengyu：确认部署时把每 IP 每分钟上限调到 60（应对人数超预期）
+- [ ] 真实 AI 测试之后、12/5 冻结之前：按设备限流（sessionStorage 匿名编号，每台设备每分钟 10 次），见 `docs/notes/2026-12-04-quota-headcount-and-per-device-limit.md`
+- [x] 12/6 活动开始时间：13:00（NZDT）以后，课上用全新一份额度
 
 ## 版本
 
