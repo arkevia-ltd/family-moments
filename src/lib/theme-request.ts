@@ -64,7 +64,9 @@ export function buildThemeMessages(r: ThemeRequest): ChatMessage[] {
   ];
 }
 
-const hexSchema = { type: "string", pattern: "^#[0-9a-fA-F]{6}$" };
+// Claude structured outputs: every object needs additionalProperties: false, and length / pattern / count limits
+// are not supported in the schema. Those rules are enforced by ThemeSchema (zod) after the reply arrives.
+const hexSchema = { type: "string", description: "Hex colour like #1A2B3C" };
 
 export const THEME_JSON_SCHEMA = {
   type: "object",
@@ -73,7 +75,7 @@ export const THEME_JSON_SCHEMA = {
     theme: {
       type: "object",
       properties: {
-        bookTitle: { type: "string", maxLength: MAX_TITLE_CHARS },
+        bookTitle: { type: "string", description: `At most ${MAX_TITLE_CHARS} characters` },
         colors: {
           type: "object",
           properties: { background: hexSchema, accent: hexSchema, text: hexSchema },
@@ -83,7 +85,7 @@ export const THEME_JSON_SCHEMA = {
         font: { type: "string", enum: [...FONTS] },
         coverLayout: { type: "string", enum: [...LAYOUTS] },
         border: { type: "string", enum: [...BORDERS] },
-        stickers: { type: "array", items: { type: "string", enum: STICKER_IDS }, maxItems: MAX_STICKERS },
+        stickers: { type: "array", items: { type: "string", enum: STICKER_IDS }, description: `At most ${MAX_STICKERS}, no repeats` },
       },
       required: ["bookTitle", "colors", "font", "coverLayout", "border", "stickers"],
       additionalProperties: false,
@@ -91,6 +93,7 @@ export const THEME_JSON_SCHEMA = {
     summary: { type: "string" },
   },
   required: ["status", "theme", "summary"],
+  additionalProperties: false,
 } as const;
 
 export type ThemeReply =

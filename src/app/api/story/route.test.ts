@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { claudeErr, claudeOk, sentRequest } from "@/lib/claude-test-helpers";
 import { countSentences, parseStoryRequest } from "@/lib/story-request";
 import { resetDrawLimiterForTests } from "@/lib/rate-limit";
 import { POST } from "./route";
@@ -19,24 +20,12 @@ const STORY = {
   story: "We went to the beach. Nana came too. We saw the gannets. They were very loud. It was a happy day.",
 };
 
-function cfOk(response: unknown) {
-  return new Response(JSON.stringify({ success: true, result: { response }, errors: [] }), {
-    status: 200,
-    headers: { "content-type": "application/json" },
-  });
-}
-
-function cfErr(status: number, code: number, message = "x") {
-  return new Response(JSON.stringify({ success: false, errors: [{ code, message }] }), {
-    status,
-    headers: { "content-type": "application/json" },
-  });
-}
-
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubEnv("CF_ACCOUNT_ID", "acc");
-  vi.stubEnv("CF_API_TOKEN", "tok");
+  vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+  // Ignore any model settings in the shell so the defaults are what get tested.
+  vi.stubEnv("CLAUDE_TEXT_MODEL", "");
+  vi.stubEnv("CLAUDE_TEXT_EFFORT", "");
   vi.spyOn(console, "log").mockImplementation(() => {});
   resetDrawLimiterForTests();
   fetchMock.mockReset();
@@ -67,23 +56,23 @@ describe("parseStoryRequest / countSentences", () => {
 
 describe("POST /api/story", () => {
   it("returns title and story as the AI wrote them", async () => {
-    fetchMock.mockResolvedValueOnce(cfOk(STORY));
+    fetchMock.mockResolvedValueOnce(claudeOk(STORY));
     const res = await POST(storyReq({ telling: TELLING }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(STORY);
 
-    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(sent.response_format.type).toBe("json_schema");
-    expect(sent.messages[0].content).toContain("exactly 5 sentences");
-    expect(sent.messages[1].content).toContain(TELLING);
+    const { body: sent } = await sentRequest(fetchMock.mock.calls[0]);
+    expect(sent.output_config).toMatchObject({ format: { type: "json_schema" } });
+    expect(sent.system).toContain("exactly 5 sentences");
+    expect((sent.messages as { content: string }[])[0].content).toContain(TELLING);
   });
 
-  it("maps a missing title or non-JSON answer to failed, 3036 to quota", async () => {
-    fetchMock.mockResolvedValueOnce(cfOk({ story: "Only a story." }));
+  it("maps a missing title or non-JSON answer to failed, no credit to quota", async () => {
+    fetchMock.mockResolvedValueOnce(claudeOk({ story: "Only a story." }));
     expect((await (await POST(storyReq({ telling: TELLING }))).json()).error).toBe("failed");
-    fetchMock.mockResolvedValueOnce(cfOk("Once upon a time…"));
+    fetchMock.mockResolvedValueOnce(claudeOk("Once upon a time…"));
     expect((await (await POST(storyReq({ telling: TELLING }))).json()).error).toBe("failed");
-    fetchMock.mockResolvedValueOnce(cfErr(429, 3036));
+    fetchMock.mockResolvedValueOnce(claudeErr(400, "invalid_request_error", "Your credit balance is too low to access the API."));
     const res = await POST(storyReq({ telling: TELLING }));
     expect(res.status).toBe(429);
     expect((await res.json()).message).toContain("AI writer has done all its work for today");
@@ -96,9 +85,9 @@ describe("POST /api/story", () => {
 
   it("never logs what families typed or what the AI wrote", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
-    fetchMock.mockResolvedValueOnce(cfOk(STORY));
+    fetchMock.mockResolvedValueOnce(claudeOk(STORY));
     await POST(storyReq({ telling: TELLING }));
-    fetchMock.mockResolvedValueOnce(cfErr(500, 3043));
+    fetchMock.mockResolvedValueOnce(claudeErr(500, "api_error"));
     await POST(storyReq({ telling: TELLING }));
 
     const logged = log.mock.calls.flat().join("\n");

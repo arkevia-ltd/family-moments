@@ -13,11 +13,11 @@ npm run dev                  # http://localhost:3000
 ## Checks
 
 ```bash
-npm test          # unit tests (validation, prompt, rate limits, Cloudflare error mapping)
+npm test          # unit tests (validation, prompt, rate limits, Cloudflare and Claude error mapping)
 npm run lint
 npm run build
 
-# Against a running dev server, with real Cloudflare credentials in .env.local:
+# Against a running dev server, with real API keys in .env.local:
 node --env-file=.env.local scripts/eval-text.mjs http://localhost:3000
 ```
 

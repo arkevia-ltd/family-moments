@@ -192,10 +192,11 @@ asdfgh                               ← 预期：not-understood
 | D4 | 下载直接给原图 JPEG；触屏设备上在图下方提示 "Tip: press and hold the picture to save it" | 简单；iPad Safari 的下载行为没有真机测过，先给兜底提示 | 在浏览器里转成 PNG |
 | D5 | 重画的修正说明累加：请求字段由 `fix?: string` 改为 `fixes?: string[]`（≤ 2 条，计入总长 1000） | 避免已经改好的地方又被画回去 | 每次只带当前这一条 fix |
 | D6 | 五个输入框至少填一项即可，空字段在提示词模板里跳过 | PPT 第 9 页要对比只写 "a dog" 和写满细节的效果 | 五项全部必填 |
-| D7 | 文本模型默认 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，用 JSON 模式（`response_format: json_schema`）；环境变量 `TEXT_MODEL` 可切换 | 在 Cloudflare 官方列出的 JSON 模式支持名单里；70B 遵循"只改相关字段、只用给出的事实"这类指令更可靠。有密钥后再和 `llama-3.1-8b-instruct` 实测比较 | 直接用 `llama-3.1-8b-instruct`（便宜，但未经比较）；不用 JSON 模式、靠提示词要求输出 JSON |
+| D7 | ~~（deprecated，已被 D11 取代）~~ 文本模型默认 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，用 JSON 模式（`response_format: json_schema`）；环境变量 `TEXT_MODEL` 可切换 | 在 Cloudflare 官方列出的 JSON 模式支持名单里；70B 遵循"只改相关字段、只用给出的事实"这类指令更可靠。有密钥后再和 `llama-3.1-8b-instruct` 实测比较 | 直接用 `llama-3.1-8b-instruct`（便宜，但未经比较）；不用 JSON 模式、靠提示词要求输出 JSON |
 | D8 | 文本接口（`/api/story`、`/api/theme`）只按 IP 限流（默认每分钟 30 次，`TEXT_PER_IP_PER_MINUTE`），不设每日上限；管理员 key 同样绕过 | 现场文本请求量小；兜底靠 Cloudflare 3036 和友好提示 | 与画图共用每日 150 次计数 |
 | D9 | 贴纸用 20 个 emoji 预设 | 不用准备素材；iPad 上显示苹果 emoji，风格统一 | 自绘 SVG 贴纸 |
 | D10 | 封面字体：plain = Inter，handwritten = Caveat，rounded = Fredoka，storybook = Lora，用 `next/font` 构建时自托管 | 不加 npm 依赖；现场不依赖 Google 字体服务 | 运行时从 Google Fonts 加载 |
+| D11 | 文字工具（`/api/story`、`/api/theme`）改用 Claude API：默认 `claude-opus-5-5`、effort `low`，用结构化输出（`output_config.format`）约束 JSON；`CLAUDE_TEXT_MODEL` 可切到 `claude-haiku-5-5`。画图仍用 Cloudflare FLUX | Claude 遵循"只改相关字段、不编造、严格 JSON"更可靠；文本不再消耗 Cloudflare 额度，每日 150 张的画图上限算得准；Hengyu 已有 Claude API 额度，课上文本费用约 0.4 美元（Opus）。2026-12-04 Hengyu 决定 | 继续用 Cloudflare 上的 Llama 文本模型（D7）；默认用 Haiku（更快更便宜，但先实测 Opus 速度再定）
 
 ### 按默认做法推断的规格
 
@@ -223,3 +224,7 @@ asdfgh                               ← 预期：not-understood
 22. 封面图片位置用一幅按 accent 颜色绘制的简单风景（太阳和山丘）占位。
 23. `/change/all-covers` 是团队自查页（4 种版式 × 5 种边框、4 种字体、全部贴纸），不在网站上链接，同样 noindex。
 24. 首页改为四个按钮（含 Our sample book），副标题用三条规则 "Say it clearly. Check it. You decide."。`/sample` 先搭翻页框架（封面复用 `/change` 的封面组件，← → 键也能翻页），内容是占位，待替换。
+25. 调用 Claude 时不自动重试（SDK `maxRetries: 0`），超时 30 秒；失败直接回到页面上的 Try again。
+26. Claude 错误映射：余额不足（400，消息含 credit balance）→ 额度用完的提示；429、529 → 繁忙；401、403 → 普通失败；拒答（`stop_reason: refusal`）、输出被截断（`max_tokens`）或不是合法 JSON → `/change` 显示 not-understood，`/write` 显示普通失败。
+27. 未启用 Claude 的服务端回退（`fallbacks`）：孩子的家庭故事几乎不会触发拒答，冻结前少一个变动部分；拒答按第 26 条显示友好提示，可以重试或换种说法。
+28. 结构化输出的 schema 不支持长度、数量、正则限制，标题长度、贴纸数量和去重、十六进制颜色格式仍由服务端 zod 严格校验。

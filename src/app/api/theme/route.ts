@@ -1,5 +1,5 @@
 import { isAdmin } from "@/lib/admin";
-import { generateJson } from "@/lib/cloudflare";
+import { generateClaudeJson } from "@/lib/claude";
 import { checkLimit, failWith, logEvent, readJson, upstreamCode } from "@/lib/route-helpers";
 import { buildThemeMessages, parseThemeReply, parseThemeRequest, THEME_JSON_SCHEMA } from "@/lib/theme-request";
 import { THEME_MESSAGES } from "@/lib/tool-messages";
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const r = parsed.value;
   let raw: unknown;
   try {
-    raw = await generateJson(buildThemeMessages(r), THEME_JSON_SCHEMA, { maxTokens: 400, temperature: 0.3 });
+    raw = await generateClaudeJson(buildThemeMessages(r), THEME_JSON_SCHEMA);
   } catch (e) {
     const { code, cfCode } = upstreamCode(e);
     logEvent("theme", { outcome: code, cfCode, ms: Date.now() - started, admin });

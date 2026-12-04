@@ -23,7 +23,7 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - **对外承诺**（已写进给图书馆的 Programme Outline）：不用账号；不上传照片；服务器不保存孩子的图和文字。
 - **日志里不出现用户输入的原文，也不出现 AI 生成的文字**，只记结果、耗时、画风 id 这类元数据。三个 API 各有测试守着（各自 `route.test.ts` 里的 "never logs what families typed"）。
 - 页面状态只在浏览器内存里，刷新即清空，这是预期行为。
-- AI 统一走 Cloudflare Workers AI REST API，只在服务端调用；密钥只在服务端环境变量里。
+- 画图（`/api/draw`）走 Cloudflare Workers AI REST API；文字（`/api/story`、`/api/theme`）走 Claude API（官方 SDK `@anthropic-ai/sdk`）。都只在服务端调用；密钥只在服务端环境变量里。
 - 提示词模板只在服务端拼接，家庭看不到也改不了。
 - **画风只在 `src/lib/draw-styles.ts` 一个数组里定义。** PPT 第 16 页会现场演示"加一个画风 → 推送上线"，加一项（id、label、可选 emoji、description）就必须能生效，不能要求改别处。
 - 所有页面 `noindex`（metadata、`X-Robots-Tag` 头、robots.txt 三处）。
@@ -40,7 +40,7 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 ## 限流与额度（实现在 `src/lib/rate-limit.ts`）
 - 每 IP 每分钟 30 次（现场所有家庭可能共用一个出口 IP），全站每天 150 次画图（Cloudflare 免费额度约 173 张/天）。
 - 每天的计数在 **00:00 UTC（新西兰夏令时 13:00）** 重置，与 Cloudflare 免费额度的重置时间一致。
-- 文本接口（`/api/story`、`/api/theme`）只按 IP 限流（每分钟 30 次），不设每日上限。注意：一次文本请求消耗的 neurons 和画一张图相当，文本用得多时画图会在 150 张前撞上 3036（见 `docs/notes/2026-12-03-text-model-and-change-it.md`）。
+- 文本接口（`/api/story`、`/api/theme`）只按 IP 限流（每分钟 30 次），不设每日上限。文本走 Claude，不消耗 Cloudflare 额度；Claude 余额用完时显示同样的友好提示。
 - 请求头 `x-admin-key` 等于 `ADMIN_KEY` 时跳过限流，也不计入每日计数（Hengyu 批量出图用）。浏览器里打开 `/draw#admin=KEY` 开启，`#admin=off` 关闭。
 - 内存限流按 serverless 实例各自计数，是近似值；真正兜底的是 Cloudflare 的 3036 错误，前端会显示友好提示。
 
@@ -52,13 +52,14 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - 安装：`npm install`
 - 本地运行：`npm run dev`（需要 `.env.local`，参考 `.env.example`）
 - 测试：`npm test`；类型检查和 lint：`npx tsc --noEmit`、`npm run lint`
-- 部署：推送到 GitHub，由 Vercel 自动部署（尚未连接，见 `docs/progress.md`）
+- 部署：推送到 `main`（GitHub `arkevia-ltd/family-moments`），Vercel 项目 `family-moments`（Arkevia 账号）自动部署到 https://family-moments-arkevia.vercel.app
 
 ## 目录结构（只写不明显的部分）
 - `src/lib/draw-styles.ts`：画风配置（唯一来源）
 - `src/lib/draw-request.ts`：`/api/draw` 的输入校验和提示词模板
 - `src/lib/draw-messages.ts`：给家庭看的错误文案（集中在这里改）
-- `src/lib/cloudflare.ts`：Workers AI 调用（画图、文本 JSON 模式）和错误码映射；文本模型默认 llama-3.3-70b，`TEXT_MODEL` 可切换
+- `src/lib/cloudflare.ts`：Workers AI 画图调用和错误码映射（其中的文本 JSON 模式已 deprecated，不再使用）
+- `src/lib/claude.ts`：Claude 文本调用（结构化输出）和错误码映射；默认 `claude-opus-5-5`、effort `low`，`CLAUDE_TEXT_MODEL`、`CLAUDE_TEXT_EFFORT` 可切换；不自动重试
 - `src/lib/theme.ts`：封面主题的字段、取值、贴纸列表、对比度修正（前后端共用）；`theme-request.ts` 是 `/api/theme` 的提示词和严格校验
 - `src/lib/story-request.ts`：`/api/story` 的提示词和校验
 - `src/lib/tool-messages.ts`：Write it / Change it 给家庭看的文案
@@ -68,7 +69,8 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - `docs/notes/`：讨论纪要，一个主题一个文件
 
 ## 关键路径（动工前说明可能怎么失败、怎么发现）
-- 调用 Cloudflare Workers AI：模型 ID 或参数变化、超时、额度用完（3036）、容量不足（3040）。改动前先查官方文档，改动后跑 `npm test`。
+- 调用 Cloudflare Workers AI（画图）：模型 ID 或参数变化、超时、额度用完（3036）、容量不足（3040）。改动前先查官方文档，改动后跑 `npm test`。
+- 调用 Claude API（文字）：模型 ID 或参数变化、超时、余额用完（400 credit balance）、繁忙（429、529）、拒答或输出被截断。改动前先查官方文档，改动后跑 `npm test`。
 - 限流和每日计数：改动后跑 `rate-limit.test.ts` 和 `route.test.ts`。
 - 隐私：任何新增日志或存储都要先对照"硬约束"。
 
@@ -78,7 +80,7 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - FLUX 返回 base64 JPEG。下载直接给原图，不转 PNG。
 
 ## 验证方式
-- `npm test`：覆盖输入校验、提示词拼接、限流、Cloudflare 错误码映射、管理员绕过、日志不含用户输入；主题严格校验和对比度修正。
+- `npm test`：覆盖输入校验、提示词拼接、限流、Cloudflare 和 Claude 错误码映射、管理员绕过、日志不含用户输入；主题严格校验和对比度修正。
 - 真实模型：`node --env-file=.env.local scripts/eval-text.mjs http://localhost:3000`（第 7 节测试单，验收 ≥ 80%）。
 - 页面：iPad Safari 和笔记本 Chrome 真机走一遍"填写 → 出图 → 重画 → 下载"，再看一遍 1920×1080 投影效果。
 

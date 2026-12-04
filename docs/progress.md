@@ -9,12 +9,16 @@
 
 ## 待办 / 阻塞
 
-- [ ] Hengyu：在 `.env.local` 里填 `CF_ACCOUNT_ID`、`CF_API_TOKEN`、`ADMIN_KEY`，然后本地实测出图
+- [ ] Hengyu：在 `.env.local` 里填 `CF_ACCOUNT_ID`、`CF_API_TOKEN`、`ANTHROPIC_API_KEY`、`ADMIN_KEY`，然后本地实测
 - [ ] 实测：单张出图耗时（目标 ≤ 10 秒）、图片尺寸、每张实际消耗多少 neurons
 - [ ] 确认 Cloudflare 账号是 Workers Free 还是 Paid（Paid 超额会扣费，不会报 3036）
-- [ ] 确定 Vercel 团队和套餐，建 GitHub 仓库，连接后部署，并在 Vercel 上配置同样的环境变量
+- [x] GitHub 仓库 `arkevia-ltd/family-moments`；Vercel 项目 `family-moments`（Arkevia 账号，Hobby），`main` 推送即部署，网址 https://family-moments-arkevia.vercel.app（2026-12-04）
+- [ ] Hengyu：关闭 Vercel 部署保护（Vercel Authentication），否则家庭打不开网站
+- [ ] Hengyu：在 Vercel 项目里配置 `CF_ACCOUNT_ID`、`CF_API_TOKEN`、`ANTHROPIC_API_KEY`、`ADMIN_KEY`，然后重新部署
+- [ ] Hengyu：在 Claude Console 建 API key，填进 `.env.local` 和 Vercel 的 `ANTHROPIC_API_KEY`
+- [ ] 有 Claude key 后：实测 Opus 5.5（effort low）单次耗时，超过 10 秒就把 `CLAUDE_TEXT_MODEL` 换成 `claude-haiku-5-5`
 - [ ] iPad Safari 真机：填写 → 出图 → 重画 → 下载
-- [ ] 有密钥后：跑 `scripts/eval-text.mjs`，`/change` 测试单 ≥ 80%；核对文本模型返回格式和耗时；比较 70B 与 8B（见 `docs/notes/2026-12-03-text-model-and-change-it.md`）
+- [ ] 有密钥后：跑 `scripts/eval-text.mjs`，`/change` 测试单 ≥ 80%；核对文本模型返回格式和耗时；比较 Opus 5.5 与 Haiku 5.5 的速度和效果（见 `docs/notes/2026-12-04-claude-for-text-tools.md`）
 - [ ] `/sample` 真实内容：团队的真实经历文字（5–8 页）+ Hengyu 用 `/draw` 生成的插画放进 `public/sample/`
 - [ ] 首页 Arkevia logo 文件
 - [ ] Hengyu：决定是否升级 Cloudflare Workers Paid（建议保留到 1 月第二节课后）；升级后调高 `DAILY_DRAW_LIMIT`（建议 400），并设账单提醒

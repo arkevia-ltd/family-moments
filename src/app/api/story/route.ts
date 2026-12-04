@@ -1,5 +1,5 @@
 import { isAdmin } from "@/lib/admin";
-import { generateJson } from "@/lib/cloudflare";
+import { generateClaudeJson } from "@/lib/claude";
 import { checkLimit, failWith, logEvent, readJson, upstreamCode } from "@/lib/route-helpers";
 import { buildStoryMessages, countSentences, parseStoryReply, parseStoryRequest, STORY_JSON_SCHEMA } from "@/lib/story-request";
 import { STORY_MESSAGES } from "@/lib/tool-messages";
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 
   let raw: unknown;
   try {
-    raw = await generateJson(buildStoryMessages(parsed.value.telling), STORY_JSON_SCHEMA, { maxTokens: 500 });
+    raw = await generateClaudeJson(buildStoryMessages(parsed.value.telling), STORY_JSON_SCHEMA);
   } catch (e) {
     const { code, cfCode } = upstreamCode(e);
     logEvent("story", { outcome: code, cfCode, ms: Date.now() - started, admin });

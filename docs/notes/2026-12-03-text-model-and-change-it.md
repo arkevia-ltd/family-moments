@@ -1,5 +1,7 @@
 # Write it / Change it：文本模型选择、额度和主题校验
 
+> 2026-12-04 更新：文字工具已改用 Claude，见 `2026-12-04-claude-for-text-tools.md`。本文的模型选择和额度部分只作历史记录。
+
 结论已写进 `docs/family-moments-session1-handoff.md` 第 11 节（D7–D10，推断规格 13–24）和 `AGENTS.md`。本文记录过程。
 
 ## 起因

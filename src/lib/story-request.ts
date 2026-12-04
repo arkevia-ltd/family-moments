@@ -36,6 +36,7 @@ export const STORY_JSON_SCHEMA = {
   type: "object",
   properties: { title: { type: "string" }, story: { type: "string" } },
   required: ["title", "story"],
+  additionalProperties: false,
 } as const;
 
 const ReplySchema = z.object({

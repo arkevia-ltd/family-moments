@@ -109,6 +109,8 @@ function sniffMime(base64: string): string {
 export type ChatMessage = { role: "system" | "user"; content: string };
 
 /**
+ * @deprecated 2026-12-04: the text tools now use Claude (see claude.ts). Kept so TEXT_MODEL comparisons stay possible.
+ *
  * Runs the text model in JSON mode and returns the parsed object (not yet validated — callers validate with zod).
  * Throws AiError("bad-output") if the answer isn't a JSON object.
  */
