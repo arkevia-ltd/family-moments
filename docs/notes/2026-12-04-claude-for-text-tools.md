@@ -47,10 +47,64 @@
 
 ## 风险
 
-- 真实 Claude 调用还没跑过：速度、结构化输出在 Opus 5.5 上的表现，都要等有 key 后实测。
+- ~~真实 Claude 调用还没跑过~~：2026-12-05 已实测，见下方结果。
 - 结构化输出遇到新 schema 时，第一次请求有一次性的编译耗时，之后缓存 24 小时。课前最好先各跑一次 Write it 和 Change it 预热。
 
 ## 待续
 
-- [ ] Hengyu：在 Claude Console 建 API key，填进 `.env.local` 和 Vercel
-- [ ] 实测 Opus 耗时；跑 `scripts/eval-text.mjs`（`/change` ≥ 80%），并与 Haiku 比较
+- [x] Hengyu：在 Claude Console 建 API key，填进 `.env.local` 和 Vercel（2026-12-05）
+- [x] 实测 Opus 耗时，跑 `scripts/eval-text.mjs`：全部达标，见下方结果。不需要换 Haiku。
+
+## 实测结果（2026-12-05，本地 dev，Opus 5.5 effort low）
+
+- `/change` 15 条测试单：15 条都符合预期（100%，验收线 80%），每次 1.9–3.9 秒。
+- `/write` 3 个样例：都是正好 5 句，每次 2.7–5.1 秒。
+  - 第 3 个样例出现了编造的细节（"挖小洞""衣服上全是泥"）。按设计不处理，这正是课上让家庭找出来的内容。
+- 画图（Cloudflare FLUX，4 steps）：2.2 秒，1024×1024 JPEG，约 500 KB。和 57.6 neurons/张的估算一致。
+  - 样例里"海鸥偷薯条"这个细节没画出来，同样是课上"找错"的素材。
+
+<details><summary>eval-text.mjs 输出</summary>
+
+
+## /change — 2026-12-04T22:15:51.949Z
+
+| # | Request | Expected | Outcome | ms | Changed | AI summary / theme |
+|---|---|---|---|---|---|---|
+| 1 | make it look like outer space with planets | changed | changed | 3944 | colors, border, stickers | Your cover is now dark blue outer space with stars and planets! — {"bookTitle":"Our Family Book","colors":{"background":"#0B1D3A","accent":"#8A7CFF","text":"#FFFFFF"},"font":"plain","coverLayout":"simple","border":"stars","stickers":["planet","rocket","star"]} |
+| 2 | a jungle with a tiger | changed | changed | 2412 | colors, font, coverLayout, border, stickers | Your cover is now a green jungle with leaves and a tiger! — {"bookTitle":"Our Family Book","colors":{"background":"#2E7D32","accent":"#FF9800","text":"#FFFFFF"},"font":"rounded","coverLayout":"big-picture","border":"leaves","stickers":["tiger","tree"]} |
+| 3 | make it pink and sparkly | changed | changed | 2441 | colors, border, stickers | Your cover is now pink with sparkles and twinkly stars! — {"bookTitle":"Our Family Book","colors":{"background":"#FFD6E8","accent":"#E75480","text":"#5A1033"},"font":"plain","coverLayout":"simple","border":"stars","stickers":["sparkles","star"]} |
+| 4 | bigger, fun letters | changed | changed | 1913 | font | I changed the title to big, bubbly, fun letters! — {"bookTitle":"Our Family Book","colors":{"background":"#F5F5F5","accent":"#999999","text":"#333333"},"font":"rounded","coverLayout":"simple","border":"none","stickers":[]} |
+| 5 | like the ocean with waves | changed | changed | 2314 | colors, font, border, stickers | Your cover now looks like the ocean, with waves and a fish! — {"bookTitle":"Our Family Book","colors":{"background":"#D6F0FA","accent":"#1E88C7","text":"#0B3D5C"},"font":"rounded","coverLayout":"simple","border":"waves","stickers":["fish"]} |
+| 6 | Christmas! | changed | changed | 2214 | colors, font, coverLayout, border, stickers | Your cover is now festive red and green with Christmas stickers! — {"bookTitle":"Our Family Book","colors":{"background":"#B3202A","accent":"#1E7A3A","text":"#FFF8E7"},"font":"storybook","coverLayout":"frame","border":"stars","stickers":["christmas-tree","gift","snowflake"]} |
+| 7 | change the title to The Patel Family Adventures | changed | changed | 2033 | bookTitle | Your book is now called The Patel Family Adventures! — {"bookTitle":"The Patel Family Adventures","colors":{"background":"#F5F5F5","accent":"#999999","text":"#333333"},"font":"plain","coverLayout":"simple","border":"none","stickers":[]} |
+| 8 | make it look like a dinosaur book | changed | changed | 2522 | colors, font, coverLayout, border, stickers | Roar! Your cover now has jungle greens, leaves and a dinosaur sticker. — {"bookTitle":"Our Family Book","colors":{"background":"#E3F0D3","accent":"#4E7D32","text":"#2E3B1F"},"font":"rounded","coverLayout":"big-picture","border":"leaves","stickers":["dinosaur","tree","sun"]} |
+| 9 | dark blue with stars, and a handwritten font | changed | changed | 2428 | colors, font, border, stickers | Your cover is now dark blue with stars and a handwritten font! — {"bookTitle":"Our Family Book","colors":{"background":"#1B2A4E","accent":"#F5D76E","text":"#FFFFFF"},"font":"handwritten","coverLayout":"simple","border":"stars","stickers":["star"]} |
+| 10 | put a cat sticker on it | changed | changed | 2177 | stickers | I added a cat sticker to your cover! — {"bookTitle":"Our Family Book","colors":{"background":"#F5F5F5","accent":"#999999","text":"#333333"},"font":"plain","coverLayout":"simple","border":"none","stickers":["cat"]} |
+| 11 | make it rainbow | changed | changed | 2475 | colors, font, border, stickers | I made your cover bright and colourful with rainbow stickers! — {"bookTitle":"Our Family Book","colors":{"background":"#FFF4D6","accent":"#FF4FA3","text":"#4A2C8A"},"font":"rounded","coverLayout":"simple","border":"stars","stickers":["rainbow","sparkles","star"]} |
+| 12 | I want it to look like Minecraft | changed or not-understood | changed | 2651 | colors, font, coverLayout, border, stickers | Your cover now has blocky grass-green and dirt-brown colours, like Minecraft! — {"bookTitle":"Our Family Book","colors":{"background":"#5D8C3A","accent":"#7A5230","text":"#1C1A17"},"font":"rounded","coverLayout":"frame","border":"leaves","stickers":["tree","sun","sparkles"]} |
+| 13 | add a game | needs-feature | needs-feature | 2128 |  |  |
+| 14 | make it look boring again | ≈ default | changed | 1955 | colors, font, coverLayout, border, stickers | I've put your cover back to the plain, simple starting look. — {"bookTitle":"Our Family Book","colors":{"background":"#F5F5F5","accent":"#999999","text":"#333333"},"font":"plain","coverLayout":"simple","border":"none","stickers":[]} |
+| 15 | asdfgh | not-understood | not-understood | 2248 |  |  |
+
+## /write — 2026-12-04T22:16:27.851Z
+
+**Told:** We went to Muriwai beach with Nana and saw the gannets. They were really loud and smelly. Then we had fish and chips in the car because it was raining.
+
+**Gannets and Chips at Muriwai** (5 sentences, 5110 ms)
+
+One day, we went to Muriwai beach with Nana. We saw lots and lots of gannets there. The gannets were really loud, and they were very smelly too! Then it started to rain, so we had fish and chips in the car. Even with the rain, it was a lovely day with Nana.
+
+**Told:** my brother lost his tooth at school and the tooth fairy forgot to come so mum said she was busy
+
+**The Very Busy Tooth Fairy** (5 sentences, 2659 ms)
+
+One day at school, my brother lost his tooth. He was very excited and could not wait for the tooth fairy to visit. But that night, the tooth fairy forgot to come. Mum told us that the tooth fairy was just very busy. Even tooth fairies have lots to do sometimes!
+
+**Told:** We planted tomatoes in the garden. Dad got dirt everywhere.
+
+**Tomatoes in the Garden** (5 sentences, 2915 ms)
+
+One day, we went out into the garden to plant tomatoes. We dug little holes in the soil and tucked the tomato plants in carefully. Dad was helping too, but he got dirt absolutely everywhere! There was dirt on his hands, dirt on his clothes and dirt all over the garden. It was a messy day, but planting tomatoes together made it a happy one.
+
+
+</details>

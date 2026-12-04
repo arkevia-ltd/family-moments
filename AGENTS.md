@@ -52,7 +52,7 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - 安装：`npm install`
 - 本地运行：`npm run dev`（需要 `.env.local`，参考 `.env.example`）
 - 测试：`npm test`；类型检查和 lint：`npx tsc --noEmit`、`npm run lint`
-- 部署：推送到 `main`（GitHub `arkevia-ltd/family-moments`），Vercel 项目 `family-moments`（Arkevia 账号）自动部署到 https://family-moments-arkevia.vercel.app
+- 部署：推送到 `main`（GitHub `arkevia-ltd/family-moments`），Vercel 项目 `family-moments`（Arkevia 账号）自动部署到 https://familymoments.arkevia.io（DNS 在 Cloudflare，CNAME 指向 Vercel；备用 https://family-moments-arkevia.vercel.app），函数区域悉尼 syd1
 
 ## 目录结构（只写不明显的部分）
 - `src/lib/draw-styles.ts`：画风配置（唯一来源）
