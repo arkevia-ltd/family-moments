@@ -25,9 +25,14 @@
   --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* "tall": big screens with room to spare (the 1080p projector). Short laptop screens get the compact spacing. */
+@custom-variant tall (@media (min-width: 80rem) and (min-height: 62.5rem));
+
 html {
-  /* Slightly larger base so text reads well on a 1080p projector and on iPad. */
-  font-size: 17px;
+  /* Slightly larger base so text reads well on a 1080p projector and on iPad.
+     On short screens (e.g. a 14" laptop, ~700px of browser height) everything shrinks a little with the
+     height, never below 13px, so each page fits on one screen without scrolling. */
+  font-size: clamp(13px, calc(100vh / 50), 17px);
 }
 
 html,
@@ -38,7 +43,7 @@ body {
 
 @media (min-width: 1600px) {
   html {
-    font-size: 19px;
+    font-size: clamp(13px, calc(100vh / 50), 19px);
   }
 }
 

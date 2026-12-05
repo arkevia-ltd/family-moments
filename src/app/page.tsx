@@ -29,11 +29,11 @@ export default function Home() {
         className="pointer-events-none absolute inset-0 bg-[url('/brand/chevron-lines.svg')] bg-cover bg-right-top bg-no-repeat opacity-80"
       />
 
-      <main className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 pb-6 pt-10 xl:pb-12 xl:pt-24">
+      <main className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 pb-6 pt-10 tall:pb-12 tall:pt-24">
         {/* Title block sits high on the page; the rules and tool cards fill the space below it. */}
-        <section className="flex items-center gap-6 xl:gap-8">
-          <Image src={bookIcon} alt="" priority className="h-28 w-28 shrink-0 xl:h-36 xl:w-36" />
-          <div className="space-y-5 xl:space-y-9">
+        <section className="flex items-center gap-6 tall:gap-8">
+          <Image src={bookIcon} alt="" priority className="h-28 w-28 shrink-0 tall:h-36 tall:w-36" />
+          <div className="space-y-5 tall:space-y-9">
             <p className="flex flex-wrap items-baseline gap-x-3">
               <span className="text-sm font-semibold uppercase tracking-[0.2em] text-copper-ink">Family AI workshop</span>
               <span className="text-copper-ink/60" aria-hidden>
@@ -41,12 +41,12 @@ export default function Home() {
               </span>
               <span className="font-[family-name:var(--font-lora)] text-xl italic text-ink">Flat Bush Library</span>
             </p>
-            <h1 className="font-display text-6xl font-medium tracking-tight xl:text-7xl">Family Moments</h1>
+            <h1 className="font-display text-6xl font-medium tracking-tight tall:text-7xl">Family Moments</h1>
             <p className="text-2xl text-ink/75">Make a family memory book with AI.</p>
           </div>
         </section>
 
-        <div className="flex flex-1 flex-col justify-center gap-10 pt-10 xl:gap-16 xl:pt-20">
+        <div className="flex flex-1 flex-col justify-center gap-10 pt-10 tall:gap-16 tall:pt-20">
           <section aria-label="Three rules" className="grid gap-6 sm:grid-cols-3">
             {RULES.map((r) => (
               <div key={r.title} className="border-t-2 border-copper pt-4">
@@ -61,9 +61,9 @@ export default function Home() {
               <Link
                 key={t.href}
                 href={t.href}
-                className={`${t.colour} flex min-h-36 flex-col xl:min-h-40 items-center justify-center gap-2 rounded-3xl border-2 border-ink/10 px-6 py-5 text-center transition hover:-translate-y-0.5 hover:border-ink/25`}
+                className={`${t.colour} flex min-h-36 flex-col tall:min-h-40 items-center justify-center gap-2 rounded-3xl border-2 border-ink/10 px-6 py-5 text-center transition hover:-translate-y-0.5 hover:border-ink/25`}
               >
-                <span className="text-4xl leading-none xl:text-5xl" aria-hidden>
+                <span className="text-4xl leading-none tall:text-5xl" aria-hidden>
                   {t.emoji}
                 </span>
                 <span className="text-2xl font-bold">{t.label}</span>

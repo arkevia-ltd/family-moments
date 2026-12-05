@@ -200,6 +200,7 @@ asdfgh                               ← 预期：not-understood
 | D12 | 加一层按设备限流：浏览器在 sessionStorage 存一个随机编号（`fm-device-id`），每次请求带请求头 `x-device-id`；服务端每台设备每分钟 10 次（三个工具合计，`DEVICE_PER_MINUTE`）。每 IP 默认上限从 30 调到 60（`DRAW_PER_IP_PER_MINUTE`、`TEXT_PER_IP_PER_MINUTE`） | 现场所有家庭共用一个出口 IP，只按 IP 限流时一台设备连点会挤占别人；人数超预期时 30 次/分钟太紧。编号随机、关掉标签页就消失，不是账号，不违反"不用账号"的承诺。2026-12-04 Hengyu 决定 | localStorage（共用 iPad 上会留到下一个家庭）；只调宽 IP 上限、不按设备区分 |
 | D13 | 任何操作都不应丢掉已经做好的东西：三个工具的内容存进浏览器本标签页的 sessionStorage，刷新、回首页、返回手势都能恢复；新结果一律追加成新版本，不覆盖（Draw it、Write it 加 Previous/Next，Change it 加 Redo）；加两次点击确认的 Start over；挡住下拉刷新；加出错兜底页 | 孩子在 iPad 上很容易误触下拉刷新或回首页，每个工具课上只有 5–7 分钟，丢了来不及重做。服务器仍不保存任何东西，对图书馆的承诺不变。2026-12-05 Hengyu 决定 | 保持"刷新即清空"、只靠口头提醒；localStorage 加有效期（关掉标签页也不丢，但共用 iPad 上下一组家庭会看到上一组孩子的作品）；覆盖前弹确认框（对孩子不友好） |
 | D14 | 首页按 Arkevia 品牌手册（brand.arkevia.io）做"外框"：copper 小标题 "Family AI workshop"，旁边的 "Flat Bush Library" 用 Lora 斜体以示区别（Hengyu 要求字体不同；Lora 本来就是封面字体之一，不新增字体文件）、500 字重大标题、三条规则用 copper 顶线分栏、chevron 线条底纹、night 色页脚；标题旁放 Family Moments 书本图标（即网站 favicon `src/app/icon.svg`）；Arkevia logo 不突出，只以浅色横版小尺寸放在页脚右下角，前面写 "Presented by"；页脚原有的 "No accounts. Nothing you make is saved on our server." 按 Hengyu 要求去掉；四个工具卡片保留全站的柔和彩色和 emoji。logo 和底纹 SVG 原样放在 `public/brand/`，不改文件 | 首页原来太简单，投影时看不出是什么课、谁办的。品牌手册规定"不用 emoji 图标、只用一种强调色"，但卡片是给 8–14 岁孩子点的，与工具页的 emoji 和彩色保持一致更重要，所以只在卡片上偏离。2026-12-05 Hengyu 同意按品牌手册加元素，并要求公司 logo 不突出、放角落，主角是课程本身 | 卡片也按品牌改成 copper 线条图标（统一但对孩子不够醒目）；放图书馆 logo（需先征得图书馆同意，暂只写名字） |
+| D15 | 横屏（笔记本、iPad 横放、投影）每个页面固定在一屏内、不上下滚动：根字号随窗口高度缩放（`clamp(13px, 100vh/50, 17px)`，1600 宽以上上限 19px）；首页的大留白只在高度 ≥ 1000px 时用（`tall` 变体）；Draw it 宽屏下标签和输入框同排，图片区占剩下的高度 | Hengyu 在 14 寸笔记本上看到首页和 Draw it 有纵向滚动条（2026-12-05）。一个全局规则让所有页面同时受益，改动小 | 逐页写高度媒体查询（改动散、容易漏）；图片固定尺寸、页面允许滚动（课上要来回滚动找按钮） |
 
 ### 按默认做法推断的规格
 
@@ -246,3 +247,4 @@ asdfgh                               ← 预期：not-understood
 41. 读取管理员 key 时任何异常（存储被禁止、`#admin=` 后面的编码错误）都当作非管理员处理，不让页面出错。
 42. AI 给的书名超过 40 个字符、而其他设置都合法时，返回 `title-too-long`（HTTP 422），显示 "That title is too long to fit on the cover. Try a shorter one!"，不显示 Try again；不替家庭截短书名（设计原则 1）。其他不合法仍按 `not-understood`。40 字符来自交接文档第 3 节的主题结构，依据是封面版式能放下的长度。
 43. 收到 `needs-feature` 时显示 "AI can't do that yet — it would need a new feature. Try another idea!"，网页上不提许愿卡。2026-12-05 Hengyu 决定：第一节现场看情况，可选引导参与者把想要的功能写在纸上；功能许愿环节仍按计划放在第二节以后。
+44. Draw it 出图后，图片边长随屏幕高度变化：14 寸笔记本（约 700–730 高）约 280–295px，1080 投影约 515px，1366×620 约 230px。竖放 iPad 仍是单列、上下滚动，不在本次范围内。

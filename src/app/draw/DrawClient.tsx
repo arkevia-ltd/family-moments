@@ -191,9 +191,10 @@ function DrawTool({
     }
   }
 
+  // On wide screens the page is exactly one screen tall: the picture takes whatever height is left.
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-6 sm:px-8 lg:py-8">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-6 sm:px-8 lg:flex lg:h-dvh lg:flex-col lg:py-5">
+      <header className="mb-6 lg:mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4">
           <Link
             href="/"
@@ -213,10 +214,10 @@ function DrawTool({
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-8 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
         {/* ---------- Describe ---------- */}
         <form
-          className="space-y-4 rounded-3xl bg-card p-6 shadow-sm"
+          className="space-y-4 rounded-3xl bg-card p-6 shadow-sm lg:space-y-3 lg:self-start lg:p-5"
           onSubmit={(e) => {
             e.preventDefault();
             void send("draw");
@@ -225,8 +226,8 @@ function DrawTool({
           <p className="text-lg text-ink/75">Tell AI what to draw. The more you say, the better it gets!</p>
 
           {DRAW_FIELDS.map((f) => (
-            <label key={f.key} className="block">
-              <span className="mb-1.5 block text-lg font-semibold">{f.label}</span>
+            <label key={f.key} className="block lg:grid lg:grid-cols-[11rem_1fr] lg:items-center lg:gap-3">
+              <span className="mb-1.5 block text-lg font-semibold lg:mb-0 lg:whitespace-nowrap">{f.label}</span>
               <input
                 type="text"
                 value={fields[f.key]}
@@ -270,7 +271,7 @@ function DrawTool({
           <button
             type="submit"
             disabled={!hasAnyField || loading !== null}
-            className="w-full rounded-full bg-copper px-8 py-4 text-2xl font-bold text-white shadow-md transition hover:bg-copper-dark disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-full bg-copper px-8 py-4 text-2xl font-bold text-white lg:py-3 shadow-md transition hover:bg-copper-dark disabled:cursor-not-allowed disabled:opacity-40"
           >
             {loading === "draw" ? "Drawing…" : "Draw it"}
           </button>
@@ -278,28 +279,30 @@ function DrawTool({
         </form>
 
         {/* ---------- Picture, check, redraw, download ---------- */}
-        <section ref={resultRef} className="scroll-mt-4 space-y-5" aria-live="polite">
-          <div className="relative mx-auto flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-sand bg-card shadow-sm lg:max-w-[calc(100dvh-18rem)]">
-            {view ? (
-              // eslint-disable-next-line @next/next/no-img-element -- generated data URL; must stay long-press-savable on iPad
-              <img
-                src={view.dataUrl}
-                alt="The picture AI drew from your description"
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              !loading && (
-                <p className="px-8 text-center text-xl text-ink/45">Your picture will appear here.</p>
-              )
-            )}
-            {loading && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-card/85">
-                <span className="animate-pencil text-6xl" aria-hidden>
-                  ✏️
-                </span>
-                <p className="font-display text-3xl font-bold">Drawing…</p>
-              </div>
-            )}
+        <section ref={resultRef} className="scroll-mt-4 space-y-5 lg:flex lg:min-h-0 lg:flex-col lg:space-y-3" aria-live="polite">
+          <div className="lg:min-h-0 lg:flex-1 lg:[container-type:size]">
+            <div className="relative mx-auto flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-sand bg-card shadow-sm lg:w-[min(100cqw,100cqh)]">
+              {view ? (
+                // eslint-disable-next-line @next/next/no-img-element -- generated data URL; must stay long-press-savable on iPad
+                <img
+                  src={view.dataUrl}
+                  alt="The picture AI drew from your description"
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                !loading && (
+                  <p className="px-8 text-center text-xl text-ink/45">Your picture will appear here.</p>
+                )
+              )}
+              {loading && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-card/85">
+                  <span className="animate-pencil text-6xl" aria-hidden>
+                    ✏️
+                  </span>
+                  <p className="font-display text-3xl font-bold">Drawing…</p>
+                </div>
+              )}
+            </div>
           </div>
 
           {error && (
@@ -332,7 +335,7 @@ function DrawTool({
                 <p className="text-center text-ink/60">Tip: press and hold the picture to save it.</p>
               )}
 
-              <div className="space-y-3 rounded-3xl bg-card p-6 shadow-sm">
+              <div className="space-y-3 rounded-3xl bg-card p-6 shadow-sm lg:p-5">
                 <label className="block">
                   <span className="mb-1.5 block text-xl font-bold">Did AI get anything wrong?</span>
                   <input
@@ -366,7 +369,7 @@ function DrawTool({
                     type="button"
                     onClick={() => void send("redraw")}
                     disabled={redrawsLeft <= 0 || !fixInput.trim() || loading !== null}
-                    className="flex-1 rounded-full bg-ink px-6 py-4 text-xl font-bold text-paper transition disabled:cursor-not-allowed disabled:opacity-35"
+                    className="flex-1 rounded-full bg-ink px-6 py-4 text-xl lg:py-3 font-bold text-paper transition disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     {loading === "redraw"
                       ? "Drawing…"
@@ -378,7 +381,7 @@ function DrawTool({
                     href={view.dataUrl}
                     download={`family-moments-drawing.${view.ext}`}
                     onClick={(e) => current && pointAtFreshBlobUrl(e, current)}
-                    className="flex-1 rounded-full bg-mint px-6 py-4 text-center text-xl font-bold ring-2 ring-ink/10 transition hover:ring-ink/25"
+                    className="flex-1 rounded-full bg-mint px-6 py-4 lg:py-3 text-center text-xl font-bold ring-2 ring-ink/10 transition hover:ring-ink/25"
                   >
                     Download
                   </a>
