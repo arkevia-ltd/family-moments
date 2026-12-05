@@ -35,5 +35,5 @@ export async function postTool<T>(
 
 /** Codes where pressing "Try again" with the same words makes sense. */
 export function canRetry(code: string): boolean {
-  return !["empty", "too-long", "invalid", "not-understood", "needs-feature"].includes(code);
+  return !["empty", "too-long", "invalid", "not-understood", "needs-feature", "title-too-long"].includes(code);
 }

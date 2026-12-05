@@ -32,6 +32,7 @@ export default function PageError({ retry }: { error: unknown; retry: () => void
         >
           Start fresh
         </button>
+        <p className="-mt-1 text-ink/60">Start fresh clears what you made on this page.</p>
         <Link href="/" className="py-2 text-lg font-semibold text-ink/70 underline">
           Go to the home page
         </Link>

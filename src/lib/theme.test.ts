@@ -86,6 +86,18 @@ describe("parseThemeReply", () => {
     });
   });
 
+  it("says the title is too long (instead of not-understood) when only the title is over the limit", () => {
+    const longTitle = "The Amazing Summer Adventures of the Smith Family";
+    expect(parseThemeReply({ status: "changed", theme: { ...space, bookTitle: longTitle }, summary: "ok" }, DEFAULT_THEME)).toEqual({
+      ok: false,
+      error: "title-too-long",
+    });
+    // A long title plus another broken setting is still not-understood.
+    expect(
+      parseThemeReply({ status: "changed", theme: { ...space, bookTitle: longTitle, border: "lasers" }, summary: "ok" }, DEFAULT_THEME),
+    ).toEqual({ ok: false, error: "not-understood" });
+  });
+
   it.each([
     ["not-understood status", { status: "not-understood", theme: DEFAULT_THEME, summary: "?" }],
     ["unknown status", { status: "maybe", theme: space, summary: "ok" }],

@@ -98,7 +98,7 @@ export const THEME_JSON_SCHEMA = {
 
 export type ThemeReply =
   | { ok: true; theme: Theme; summary: string; textAdjusted: boolean; changedKeys: string[] }
-  | { ok: false; error: "not-understood" | "needs-feature" };
+  | { ok: false; error: "not-understood" | "needs-feature" | "title-too-long" };
 
 const ReplySchema = z.object({ status: z.string(), theme: z.unknown(), summary: z.unknown() });
 
@@ -114,7 +114,16 @@ export function parseThemeReply(raw: unknown, current: Theme): ThemeReply {
 
   const theme = ThemeSchema.safeParse(reply.data.theme);
   const summary = typeof reply.data.summary === "string" ? reply.data.summary.trim() : "";
-  if (!theme.success || !summary || summary.length > 200) return { ok: false, error: "not-understood" };
+  if (!theme.success) {
+    // AI understood but chose a title that won't fit (the schema sent to Claude can't enforce length).
+    // Say so plainly instead of "didn't understand"; the title is not shortened for them.
+    const t = reply.data.theme as { bookTitle?: unknown } | null;
+    const title = t && typeof t === "object" && typeof t.bookTitle === "string" ? t.bookTitle.trim() : "";
+    const fitsOtherwise =
+      title.length > MAX_TITLE_CHARS && ThemeSchema.safeParse({ ...t, bookTitle: title.slice(0, MAX_TITLE_CHARS) }).success;
+    return { ok: false, error: fitsOtherwise ? "title-too-long" : "not-understood" };
+  }
+  if (!summary || summary.length > 200) return { ok: false, error: "not-understood" };
 
   const { theme: readable, textAdjusted } = ensureReadable(theme.data);
   const changedKeys = (Object.keys(readable) as (keyof Theme)[]).filter(

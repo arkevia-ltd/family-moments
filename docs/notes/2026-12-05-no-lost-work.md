@@ -44,4 +44,5 @@
 ## 待续
 
 - [ ] iPad 真机：下拉刷新是否被挡住；Safari 重新打开最近关闭的标签页能否带回内容；下载是否正常
-- [ ] Hengyu 决定书名超过 40 字符的处理
+- [x] Hengyu 决定书名超过 40 字符的处理：显示 "That title is too long to fit on the cover. Try a shorter one!"，不截断（推断规格 42）。40 字符是交接文档第 3 节主题结构里定的，依据是封面能放下的长度；当前封面在 22 字符以上只缩小一档字号，实测 big-picture + handwritten + 边框时 40 字符书名最后一行被切掉，已加第三档字号（超过 32 字符用 7 cqw），复看能完整显示
+- [x] 全站给家庭看的文案过了一遍（2026-12-05）：都是短句、无技术词、英式拼写。只改了出错页，给 Start fresh 加了一句"会清空本页内容"。待 Hengyu 确认：现场是否真有 wish card（"That needs a new feature — write it on a wish card!"）

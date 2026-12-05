@@ -32,7 +32,9 @@ const EMOJI = Object.fromEntries(STICKERS.map((s) => [s.id, s.emoji]));
 export default function Cover({ theme }: { theme: Theme }) {
   const { background, accent, text } = theme.colors;
   const f = FONT_STYLE[theme.font];
-  const long = theme.bookTitle.length > 22;
+  // Three sizes so a 40-character title still fits every layout (checked on big-picture + handwritten).
+  const len = theme.bookTitle.length;
+  const titleSize = len > 32 ? 7 : len > 22 ? 8.5 : 11;
   const hasBorder = theme.border !== "none";
 
   const title = (
@@ -42,7 +44,7 @@ export default function Cover({ theme }: { theme: Theme }) {
         fontFamily: FONT_FAMILY[theme.font],
         fontWeight: f.weight,
         letterSpacing: f.tracking,
-        fontSize: `${(long ? 8.5 : 11) * f.scale}cqw`,
+        fontSize: `${titleSize * f.scale}cqw`,
         color: text,
       }}
     >

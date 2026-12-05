@@ -243,3 +243,4 @@ asdfgh                               ← 预期：not-understood
 39. `html, body` 设 `overscroll-behavior-y: none`，挡住下拉刷新。iOS Safari 上是否生效以真机验收为准。
 40. 页面渲染出错时显示友好页（`src/app/error.tsx`）：Try again 重新渲染；Start fresh 清空本标签页保存的内容后刷新；也可以回首页。
 41. 读取管理员 key 时任何异常（存储被禁止、`#admin=` 后面的编码错误）都当作非管理员处理，不让页面出错。
+42. AI 给的书名超过 40 个字符、而其他设置都合法时，返回 `title-too-long`（HTTP 422），显示 "That title is too long to fit on the cover. Try a shorter one!"，不显示 Try again；不替家庭截短书名（设计原则 1）。其他不合法仍按 `not-understood`。40 字符来自交接文档第 3 节的主题结构，依据是封面版式能放下的长度。

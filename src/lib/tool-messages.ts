@@ -12,7 +12,7 @@ export type TextErrorCode =
   | "failed"
   | "network";
 
-export type ThemeErrorCode = TextErrorCode | "not-understood" | "needs-feature";
+export type ThemeErrorCode = TextErrorCode | "not-understood" | "needs-feature" | "title-too-long";
 
 const NETWORK = "We couldn't reach the internet. Check the Wi-Fi, then try again.";
 const INVALID = "Something didn't look right. Please try again.";
@@ -42,6 +42,7 @@ export const THEME_MESSAGES: Record<ThemeErrorCode, string> = {
   network: NETWORK,
   "not-understood": "AI didn't quite get that — try saying it differently.",
   "needs-feature": "That needs a new feature — write it on a wish card!",
+  "title-too-long": "That title is too long to fit on the cover. Try a shorter one!",
 };
 
 export const ERROR_STATUS: Record<ThemeErrorCode, number> = {
@@ -56,4 +57,5 @@ export const ERROR_STATUS: Record<ThemeErrorCode, number> = {
   network: 502,
   "not-understood": 422,
   "needs-feature": 422,
+  "title-too-long": 422,
 };
