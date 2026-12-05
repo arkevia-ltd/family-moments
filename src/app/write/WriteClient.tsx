@@ -1,21 +1,73 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { z } from "zod";
+import { StartOverButton, useHasMounted, VersionNav } from "@/app/tool-controls";
 import { getAdminKeySnapshot } from "@/lib/admin-client";
 import { MAX_FIELD_CHARS } from "@/lib/draw-config";
 import { canRetry, postTool } from "@/lib/post-tool";
+import {
+  addVersion,
+  clearSaved,
+  emptyVersions,
+  loadSaved,
+  SAVED_KEYS,
+  saveState,
+  showVersion,
+  updateCurrent,
+  versionsSchema,
+  type Versions,
+} from "@/lib/saved-state";
 import { STORY_MESSAGES } from "@/lib/tool-messages";
 
 const noSubscribe = () => () => {};
+const MAX_STORIES = 20;
+
+// Generous limits: these only guard against a corrupted save, families' edits are never cut.
+const StoryVersion = z.object({ title: z.string().max(2000), story: z.string().max(20000) });
+type StoryVersion = z.infer<typeof StoryVersion>;
+const SavedSchema = z.object({
+  telling: z.string().max(MAX_FIELD_CHARS),
+  stories: versionsSchema(StoryVersion, MAX_STORIES),
+});
+type Saved = z.infer<typeof SavedSchema>;
 
 export default function WriteClient() {
-  const [telling, setTelling] = useState("");
-  const [title, setTitle] = useState("");
-  const [story, setStory] = useState<string | null>(null);
+  // Render blank on the server and during hydration; then remount with whatever this tab saved.
+  const mounted = useHasMounted();
+  const saved = useMemo(() => (mounted ? loadSaved(SAVED_KEYS.write, SavedSchema) : null), [mounted]);
+  return <WriteTool key={mounted ? "restored" : "initial"} persist={mounted} saved={saved} />;
+}
+
+// persist is false for the blank first render: it must not overwrite what's saved before it has been read.
+function WriteTool({ persist, saved }: { persist: boolean; saved: Saved | null }) {
+  const [telling, setTelling] = useState(saved?.telling ?? "");
+  // Every "Write it" adds a version; edits change the version on screen. Nothing is overwritten.
+  const [stories, setStories] = useState<Versions<StoryVersion>>(saved?.stories ?? emptyVersions());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ message: string; retry: boolean } | null>(null);
   const adminKey = useSyncExternalStore(noSubscribe, getAdminKeySnapshot, () => null);
+
+  useEffect(() => {
+    if (persist) saveState(SAVED_KEYS.write, { telling, stories });
+  }, [persist, telling, stories]);
+
+  const current = stories.index >= 0 ? (stories.items[stories.index] ?? null) : null;
+  const title = current?.title ?? "";
+  const story = current ? current.story : null;
+  const edit = (patch: Partial<StoryVersion>) =>
+    setStories((v) => {
+      const on = v.items[v.index];
+      return on ? updateCurrent(v, { ...on, ...patch }) : v;
+    });
+
+  function startOver() {
+    clearSaved([SAVED_KEYS.write]);
+    setTelling("");
+    setStories(emptyVersions());
+    setError(null);
+  }
 
   async function send() {
     if (loading || !telling.trim()) return;
@@ -31,14 +83,18 @@ export default function WriteClient() {
       setError({ message: result.message, retry: canRetry(result.code) });
       return;
     }
-    setTitle(result.data.title);
-    setStory(result.data.story);
+    const next = StoryVersion.safeParse({ title: String(result.data.title ?? ""), story: String(result.data.story ?? "") });
+    if (!next.success || !next.data.story.trim()) {
+      setError({ message: STORY_MESSAGES.failed, retry: true });
+      return;
+    }
+    setStories((v) => addVersion(v, next.data, MAX_STORIES));
   }
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-6 sm:px-8 lg:py-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Link
             href="/"
             className="rounded-full border-2 border-ink/10 bg-card px-4 py-2 text-lg font-semibold hover:bg-sand"
@@ -47,11 +103,14 @@ export default function WriteClient() {
           </Link>
           <h1 className="font-display text-4xl font-bold tracking-tight">② Write it</h1>
         </div>
-        {adminKey && (
-          <span className="rounded-full bg-ink/80 px-3 py-1 text-xs font-semibold text-paper" title="Admin key active">
-            admin
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          {adminKey && (
+            <span className="rounded-full bg-ink/80 px-3 py-1 text-xs font-semibold text-paper" title="Admin key active">
+              admin
+            </span>
+          )}
+          <StartOverButton onConfirm={startOver} disabled={loading} />
+        </div>
       </header>
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
@@ -115,7 +174,8 @@ export default function WriteClient() {
                   <input
                     type="text"
                     value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    maxLength={2000}
+                    onChange={(e) => edit({ title: e.target.value })}
                     className="w-full rounded-xl border-2 border-transparent bg-transparent px-2 py-1 font-display text-3xl font-bold hover:border-sand focus:border-copper focus:bg-white focus:outline-none"
                   />
                 </label>
@@ -123,8 +183,9 @@ export default function WriteClient() {
                   <span className="sr-only">Story</span>
                   <textarea
                     value={story}
+                    maxLength={20000}
                     rows={8}
-                    onChange={(e) => setStory(e.target.value)}
+                    onChange={(e) => edit({ story: e.target.value })}
                     className="w-full resize-y rounded-2xl border-2 border-sand bg-white px-4 py-3 text-xl leading-relaxed focus:border-copper focus:outline-none"
                   />
                 </label>
@@ -139,6 +200,14 @@ export default function WriteClient() {
               </div>
             )}
           </div>
+
+          <VersionNav
+            index={stories.index}
+            count={stories.items.length}
+            noun="Story"
+            onShow={(i) => setStories((v) => showVersion(v, i))}
+            disabled={loading}
+          />
 
           {story !== null && (
             <div className="rounded-3xl bg-blush px-6 py-5 text-xl">

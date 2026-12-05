@@ -198,12 +198,13 @@ asdfgh                               ← 预期：not-understood
 | D10 | 封面字体：plain = Inter，handwritten = Caveat，rounded = Fredoka，storybook = Lora，用 `next/font` 构建时自托管 | 不加 npm 依赖；现场不依赖 Google 字体服务 | 运行时从 Google Fonts 加载 |
 | D11 | 文字工具（`/api/story`、`/api/theme`）改用 Claude API：默认 `claude-opus-5-5`、effort `low`，用结构化输出（`output_config.format`）约束 JSON；`CLAUDE_TEXT_MODEL` 可切到 `claude-haiku-5-5`。画图仍用 Cloudflare FLUX | Claude 遵循"只改相关字段、不编造、严格 JSON"更可靠；文本不再消耗 Cloudflare 额度，每日 150 张的画图上限算得准；Hengyu 已有 Claude API 额度，课上文本费用约 0.4 美元（Opus）。2026-12-04 Hengyu 决定 | 继续用 Cloudflare 上的 Llama 文本模型（D7）；默认用 Haiku（更快更便宜，但先实测 Opus 速度再定）
 | D12 | 加一层按设备限流：浏览器在 sessionStorage 存一个随机编号（`fm-device-id`），每次请求带请求头 `x-device-id`；服务端每台设备每分钟 10 次（三个工具合计，`DEVICE_PER_MINUTE`）。每 IP 默认上限从 30 调到 60（`DRAW_PER_IP_PER_MINUTE`、`TEXT_PER_IP_PER_MINUTE`） | 现场所有家庭共用一个出口 IP，只按 IP 限流时一台设备连点会挤占别人；人数超预期时 30 次/分钟太紧。编号随机、关掉标签页就消失，不是账号，不违反"不用账号"的承诺。2026-12-04 Hengyu 决定 | localStorage（共用 iPad 上会留到下一个家庭）；只调宽 IP 上限、不按设备区分 |
+| D13 | 任何操作都不应丢掉已经做好的东西：三个工具的内容存进浏览器本标签页的 sessionStorage，刷新、回首页、返回手势都能恢复；新结果一律追加成新版本，不覆盖（Draw it、Write it 加 Previous/Next，Change it 加 Redo）；加两次点击确认的 Start over；挡住下拉刷新；加出错兜底页 | 孩子在 iPad 上很容易误触下拉刷新或回首页，每个工具课上只有 5–7 分钟，丢了来不及重做。服务器仍不保存任何东西，对图书馆的承诺不变。2026-12-05 Hengyu 决定 | 保持"刷新即清空"、只靠口头提醒；localStorage 加有效期（关掉标签页也不丢，但共用 iPad 上下一组家庭会看到上一组孩子的作品）；覆盖前弹确认框（对孩子不友好） |
 
 ### 按默认做法推断的规格
 
 1. 必须先在 "Did AI get anything wrong?" 里写了内容，Redraw 按钮才可以点。这是教学动作"说出哪里错"。
 2. 重画次数只在出图成功后扣减，失败后重试不扣。
-3. 点 Draw it 就重新开始一张：清空已累加的 fixes，重画次数恢复为 2。
+3. ~~点 Draw it 就重新开始一张：清空已累加的 fixes，重画次数恢复为 2。~~（deprecated，已被第 34 条取代）
 4. 重画使用五个输入框里的当前内容。家庭中途改了描述，新内容也会一起带上。
 5. 请求失败时显示 Try again，可以原地重试；输入类错误（为空、太长）不显示重试按钮。
 6. 浏览器端设 45 秒超时兜底（服务端调用 Cloudflare 的超时是 30 秒），保证页面不会卡死。
@@ -220,7 +221,7 @@ asdfgh                               ← 预期：not-understood
 17. `/change` 输入框下方给 4 个可点的示例（Ideas），点了只填入输入框，不直接发送。
 18. "make it look boring again" 在提示词里明确映射到默认主题。"看起来像某个游戏"按风格处理，"加一个游戏"才算 `needs-feature`。
 19. `/api/story` 不校验句数、不修正内容（AI 添油加醋是教学内容）；只在日志里记一个粗略句数，便于核查"正好 5 句"的达成率。模型没给标题或返回的不是 JSON 时按普通失败处理，可以重试。
-20. `/write` 的标题和故事都可以改。再点 "Write it again" 会覆盖已改的内容，不做确认。输入框显示字数（上限 300）。
+20. ~~`/write` 的标题和故事都可以改。再点 "Write it again" 会覆盖已改的内容，不做确认。输入框显示字数（上限 300）。~~（deprecated，已被第 35 条取代；标题和故事仍可改，输入框仍显示字数）
 21. 日志只记元数据：结果、耗时、是否管理员；`/api/theme` 另记改了哪些字段名（如 `["colors","border"]`）和是否做了对比度修正，`/api/story` 另记句数。不记家庭输入，也不记 AI 生成的文字。
 22. 封面图片位置用一幅按 accent 颜色绘制的简单风景（太阳和山丘）占位。
 23. `/change/all-covers` 是团队自查页（4 种版式 × 5 种边框、4 种字体、全部贴纸），不在网站上链接，同样 noindex。
@@ -233,3 +234,12 @@ asdfgh                               ← 预期：not-understood
 30. 设备编号只用来计数，不写进日志；被限流时日志只记 `by: "device"` 或 `by: "ip"`。
 31. 先检查设备限额，再检查 IP 限额；设备限额拒掉的请求不占 IP 名额。管理员 key 两层都跳过。
 32. 浏览器禁止 sessionStorage 时（部分隐私模式），编号只保存在本次页面内存里，刷新后换一个。
+33. 三个工具页的内容（输入框、所有生成结果、正在看哪一版、Change it 的撤销和重做）存在 sessionStorage，每个工具一个键（画图分表单和图片两个键）。读出时严格校验，不合法就丢弃、显示空白页面；写入失败（满了或被禁止）时页面照常可用，只是不保存。
+34. Draw it 每张新图（Draw it 或 Redraw）都追加成新的一版，不替换旧图；← Previous / Next → 切换。每张图记住自己的 fixes，重画次数按正在看的那张算。页面最多保留 8 张，sessionStorage 只存最新 3 张（iPad Safari 每个网站约 5 MB，要给另外两个工具留空间）。
+35. Write it 每次生成追加成新的一版；家庭的修改改在正在看的那一版上，切换版本不丢修改。最多保留 20 版。
+36. Change it 的撤销移进重做栈，可以 Redo 找回；新的改动清空重做栈（与常见编辑器一致）。历史最多 50 步，超出时保留第一步（初始封面）。
+37. 每个工具页右上角有 Start over：要分开点两次（第一次变成 "Tap again to clear"，4 秒内再点才清空；600 毫秒内的连点算一次），请求进行中不能点。
+38. 下载链接平时指向图片的 data URL，点击时才临时生成 blob URL（一分钟后释放），避免回首页再回来后链接失效。
+39. `html, body` 设 `overscroll-behavior-y: none`，挡住下拉刷新。iOS Safari 上是否生效以真机验收为准。
+40. 页面渲染出错时显示友好页（`src/app/error.tsx`）：Try again 重新渲染；Start fresh 清空本标签页保存的内容后刷新；也可以回首页。
+41. 读取管理员 key 时任何异常（存储被禁止、`#admin=` 后面的编码错误）都当作非管理员处理，不让页面出错。

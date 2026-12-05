@@ -22,7 +22,7 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 ## 硬约束（任何情况不豁免）
 - **对外承诺**（已写进给图书馆的 Programme Outline）：不用账号；不上传照片；服务器不保存孩子的图和文字。
 - **日志里不出现用户输入的原文，也不出现 AI 生成的文字**，只记结果、耗时、画风 id 这类元数据。三个 API 各有测试守着（各自 `route.test.ts` 里的 "never logs what families typed"）。
-- 页面状态只在浏览器内存里，刷新即清空，这是预期行为。
+- 页面内容只存在浏览器本标签页（sessionStorage）：刷新、回首页都能恢复，关掉标签页即清空；服务器不保存。换组时用页面上的 Start over 或关掉标签页。
 - 画图（`/api/draw`）走 Cloudflare Workers AI REST API；文字（`/api/story`、`/api/theme`）走 Claude API（官方 SDK `@anthropic-ai/sdk`）。都只在服务端调用；密钥只在服务端环境变量里。
 - 提示词模板只在服务端拼接，家庭看不到也改不了。
 - **画风只在 `src/lib/draw-styles.ts` 一个数组里定义。** PPT 第 16 页会现场演示"加一个画风 → 推送上线"，加一项（id、label、可选 emoji、description）就必须能生效，不能要求改别处。
@@ -65,6 +65,8 @@ Arkevia 与 Flat Bush 图书馆合作的公益亲子 AI workshop（2026-12-06 �
 - `src/lib/story-request.ts`：`/api/story` 的提示词和校验
 - `src/lib/tool-messages.ts`：Write it / Change it 给家庭看的文案
 - `src/lib/sample-book.ts`：样书内容（目前是占位）
+- `src/lib/saved-state.ts`：三个工具页的 sessionStorage 保存、读取校验和"版本"列表（新结果追加、不覆盖）；`src/app/tool-controls.tsx` 是共用的 Start over、Previous/Next 按钮
+- `src/app/error.tsx`：页面出错时的友好兜底页
 - `src/app/change/Cover.tsx`：按主题渲染封面；`/change/all-covers` 是自查页，列出全部版式 × 边框
 - `scripts/eval-text.mjs`：对运行中的站点跑 `/change` 测试单和 `/write` 样例
 - `docs/notes/`：讨论纪要，一个主题一个文件

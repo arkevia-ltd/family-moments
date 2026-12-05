@@ -5,15 +5,20 @@
 
 export const ADMIN_STORAGE_KEY = "fm-admin-key";
 
+/** Never throws: blocked storage (e.g. Safari "Block All Cookies") or a mistyped hash just means "not admin". */
 export function readAdminKeyFromHash(): string | null {
-  const match = window.location.hash.match(/^#admin=(.+)$/);
-  if (match) {
-    const value = decodeURIComponent(match[1]);
-    if (value === "off") localStorage.removeItem(ADMIN_STORAGE_KEY);
-    else localStorage.setItem(ADMIN_STORAGE_KEY, value);
-    history.replaceState(null, "", window.location.pathname + window.location.search);
+  try {
+    const match = window.location.hash.match(/^#admin=(.+)$/);
+    if (match) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      const value = decodeURIComponent(match[1]);
+      if (value === "off") localStorage.removeItem(ADMIN_STORAGE_KEY);
+      else localStorage.setItem(ADMIN_STORAGE_KEY, value);
+    }
+    return localStorage.getItem(ADMIN_STORAGE_KEY);
+  } catch {
+    return null;
   }
-  return localStorage.getItem(ADMIN_STORAGE_KEY);
 }
 
 let cached: string | null | undefined;
