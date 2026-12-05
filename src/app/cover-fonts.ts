@@ -4,7 +4,8 @@ import { Caveat, Fredoka, Lora } from "next/font/google";
 
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"] });
-const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
+// Italic too: the home page sets "Flat Bush Library" in Lora italic.
+const lora = Lora({ variable: "--font-lora", subsets: ["latin"], style: ["normal", "italic"] });
 
 /** Put on a wrapper element so <Cover> can use the font variables. */
 export const coverFontVars = `${caveat.variable} ${fredoka.variable} ${lora.variable}`;

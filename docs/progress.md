@@ -23,7 +23,7 @@
 - [ ] iPad Safari 真机：填写 → 出图 → 重画 → 下载
 - [x] 跑 `scripts/eval-text.mjs`：`/change` 15/15；`/write` 3 个样例都是 5 句。原计划，`/change` 测试单 ≥ 80%；核对文本模型返回格式和耗时；比较 Opus 5.5 与 Haiku 5.5 的速度和效果（见 `docs/notes/2026-12-04-claude-for-text-tools.md`）
 - [ ] `/sample` 真实内容：团队的真实经历文字（5–8 页）+ Hengyu 用 `/draw` 生成的插画放进 `public/sample/`
-- [x] 首页改版：书本图标 + 标题、三条规则、卡片 emoji、页脚承诺，Arkevia logo 小放在页脚角落（D14；logo 取自 brand.arkevia.io，2026-12-05）
+- [x] 首页改版：书本图标 + 标题、三条规则、卡片 emoji，页脚右下角 "Presented by" + 小 Arkevia logo（D14；logo 取自 brand.arkevia.io，2026-12-05）
 - [ ] 待确认：首页是否放 Flat Bush Library 的 logo（需图书馆同意，目前只写 "with Flat Bush Library"）
 - [x] 升级 Cloudflare Workers Paid（保留到 1 月第二节课后再定）
 - [x] Vercel 设 `DAILY_DRAW_LIMIT=400`
