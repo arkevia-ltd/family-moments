@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Cover from "@/app/change/Cover";
-import { SAMPLE_COVER, SAMPLE_PAGES } from "@/lib/sample-book";
+import { SAMPLE_COVER, SAMPLE_COVER_PICTURE, SAMPLE_PAGES } from "@/lib/sample-book";
 
 export default function SampleBook() {
   // 0 = cover, 1..n = pages
@@ -35,7 +35,7 @@ export default function SampleBook() {
       <div className="flex flex-1 items-center justify-center">
         {page === null ? (
           <div className="w-full max-w-[24rem] lg:max-w-[calc((100dvh-16rem)*0.75)]">
-            <Cover theme={SAMPLE_COVER} />
+            <Cover theme={SAMPLE_COVER} picture={SAMPLE_COVER_PICTURE} />
           </div>
         ) : (
           <article className="grid w-full items-center gap-8 rounded-3xl bg-card p-6 shadow-sm lg:grid-cols-2 lg:p-10">

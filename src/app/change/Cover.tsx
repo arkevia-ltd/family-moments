@@ -29,7 +29,8 @@ const STICKER_SLOTS: CSSProperties[] = [
 
 const EMOJI = Object.fromEntries(STICKERS.map((s) => [s.id, s.emoji]));
 
-export default function Cover({ theme }: { theme: Theme }) {
+/** `picture` (optional, a path under public/) replaces the stand-in scene; only the sample book uses it. */
+export default function Cover({ theme, picture }: { theme: Theme; picture?: string }) {
   const { background, accent, text } = theme.colors;
   const f = FONT_STYLE[theme.font];
   // Three sizes so a 40-character title still fits every layout (checked on big-picture + handwritten).
@@ -58,7 +59,7 @@ export default function Cover({ theme }: { theme: Theme }) {
       body = (
         <div className="flex h-full flex-col gap-[5cqw]">
           <div className="min-h-0 flex-[3] overflow-hidden rounded-[4cqw]">
-            <Scene accent={accent} />
+            <Scene accent={accent} picture={picture} />
           </div>
           <div className="flex flex-[2] items-center justify-center">
             {title}
@@ -90,7 +91,7 @@ export default function Cover({ theme }: { theme: Theme }) {
             style={{ transform: "rotate(-3deg)" }}
           >
             <div className="aspect-square overflow-hidden">
-              <Scene accent={accent} />
+              <Scene accent={accent} picture={picture} />
             </div>
           </div>
           <div className="flex flex-1 items-center">{title}</div>
@@ -148,7 +149,11 @@ export default function Cover({ theme }: { theme: Theme }) {
 }
 
 /** A simple sun-and-hills picture in the accent colour (stands in for the family's own drawing). */
-function Scene({ accent }: { accent: string }) {
+function Scene({ accent, picture }: { accent: string; picture?: string }) {
+  if (picture) {
+    // eslint-disable-next-line @next/next/no-img-element -- static file from public/
+    return <img src={picture} alt="" className="h-full w-full object-cover object-[50%_60%]" />;
+  }
   return (
     <svg
       viewBox="0 0 200 150"
