@@ -61,7 +61,7 @@ export default function Home() {
               <Link
                 key={t.href}
                 href={t.href}
-                className={`${t.colour} flex min-h-36 flex-col tall:min-h-40 items-center justify-center gap-2 rounded-3xl border-2 border-ink/10 px-6 py-5 text-center transition hover:-translate-y-0.5 hover:border-ink/25`}
+                className={`${t.colour} flex min-h-36 flex-col tall:min-h-40 items-center justify-start gap-2 rounded-3xl border-2 border-ink/10 px-6 py-5 text-center transition hover:-translate-y-0.5 hover:border-ink/25`}
               >
                 <span className="text-4xl leading-none tall:text-5xl" aria-hidden>
                   {t.emoji}

@@ -42,6 +42,8 @@
 
 ## 待续
 
+> 以下四项 deprecated（2026-12-05）：文字已改走 Claude，测试单已跑过（`/change` 15/15，`/write` 3 个样例都是 5 句），见 `docs/progress.md`。
+
 - [ ] 填好 `.env.local` 后跑 `node --env-file=.env.local scripts/eval-text.mjs http://localhost:3000`，把结果表贴到本文下方。
 - [ ] 核对 `result.response` 的实际类型；核对单次耗时（目标 ≤ 10 秒）。
 - [ ] `/change` 测试单达标线：15 条里至少 80% 改出合理结果，其余落到两种友好提示；不达标就调系统提示词，或比较 8B。
