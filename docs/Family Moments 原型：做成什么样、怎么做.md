@@ -74,7 +74,7 @@ Write it 和 Change it 也是一样的路径，只是发出去的分别是"写�
 - **要不要钱**：基本不要。Cloudflare 每天给一份免费额度，我们估算大约够画 170 张图（待实测），第一节 5 家左右用不完。万一超出，多出来的部分也只要几美分。
 - **孩子的隐私**：不用账号，不上传照片，只用文字描述。我们的网站不保存孩子的图和文字，图只存在家庭自己的设备上。但描述文字会发给 AI 服务用来生成，所以课上会提醒大家不要写真实全名和住址。
 - **为什么 Change it 改不坏**：AI 并不是去改网站的程序。我们提前准备好一套选项：几种颜色、字体、封面样式、边框和贴纸。AI 做的只是根据孩子的话在这些选项里挑。挑出来的不在选项里，网站就不采用；改完不喜欢，随时能撤销。
-- **孩子提的要求超出选项怎么办**：比如有人说"加一个游戏"，页面会提示 "That needs a new feature — write it on a wish card!"（这需要一个新功能，写在许愿卡上吧）。这正好接上第二节以后的"功能许愿"环节（见第 6 节）。
+- **孩子提的要求超出选项怎么办**：比如有人说"加一个游戏"，页面会提示 "That needs a new feature — write it on a wish card!"（这需要一个新功能，写在许愿卡上吧）。这正好接上第二节以后的"功能许愿"环节（见第 6 节）。（2026-12-05 更新：第一节网页改为提示 "AI can't do that yet — it would need a new feature. Try another idea!"，不提许愿卡；现场看情况，可选引导大家写在纸上。）
 
 ## 4. 时间安排
 
@@ -435,7 +435,7 @@ Friendly cartoon characters, no text in the image, safe for children.
 
 - **改不坏**：AI 只能在允许值里挑，碰不到代码。输出乱了会被服务器拒绝，书保持原样。
 - **随时能撤销**：每改一次，旧配置都会进历史记录，点 Undo 就退回上一版。
-- **超出范围的要求有去处**：比如有人说"加一个拼图游戏"，配置做不到，面板会回复 "That needs a new feature — write it on a wish card!"，自然接上以后的功能许愿环节。
+- **超出范围的要求有去处**：比如有人说"加一个拼图游戏"，配置做不到，面板会回复 "That needs a new feature — write it on a wish card!"，自然接上以后的功能许愿环节。（2026-12-05 更新：第一节网页改为提示 "AI can't do that yet — it would need a new feature. Try another idea!"，不提许愿卡；现场看情况，可选引导大家写在纸上。）
 - **留下改动记录**：每次改动的说明按顺序保存，以后可以做成书的最后一页 "How we made this book"。
 
 ### 为什么不用另外两种做法

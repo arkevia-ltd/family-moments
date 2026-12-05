@@ -8,6 +8,12 @@
   --color-ink: #1c1a17;
   --color-copper: #9b6048;
   --color-copper-dark: #7e4d39;
+  /* From the Arkevia brand kit (brand.arkevia.io): small copper text, hairlines, captions, footer. */
+  --color-copper-ink: #8a5640;
+  --color-line: #ddd6c8;
+  --color-ink-faint: #736b62;
+  --color-night: #0e0e0d;
+  --color-on-night: #d2ccc1;
 
   /* Soft helper colours */
   --color-sky: #d4e6f0;

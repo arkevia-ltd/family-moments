@@ -41,7 +41,7 @@ export const THEME_MESSAGES: Record<ThemeErrorCode, string> = {
   failed: "Something went wrong. Please try again.",
   network: NETWORK,
   "not-understood": "AI didn't quite get that — try saying it differently.",
-  "needs-feature": "That needs a new feature — write it on a wish card!",
+  "needs-feature": "AI can't do that yet — it would need a new feature. Try another idea!",
   "title-too-long": "That title is too long to fit on the cover. Try a shorter one!",
 };
 

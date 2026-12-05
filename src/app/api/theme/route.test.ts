@@ -84,7 +84,7 @@ describe("POST /api/theme", () => {
     expect(res.status).toBe(422);
     expect(await res.json()).toEqual({
       error: "needs-feature",
-      message: "That needs a new feature — write it on a wish card!",
+      message: "AI can't do that yet — it would need a new feature. Try another idea!",
     });
 
     fetchMock.mockResolvedValueOnce(claudeOk({ status: "changed", theme: { ...pinkTheme, font: "wingdings" }, summary: "x" }));
